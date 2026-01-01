@@ -12,7 +12,7 @@ const mockIncidents: Incident[] = [
   {
     id: 'INC-001',
     emergencyType: 'Cardiac Arrest',
-    victimLocation: '40.7128,-74.0060',
+    victimLocation: '28.6139,77.2090', // Delhi
     severity: 'Critical',
     vitals: { heartRate: 75, bloodPressure: '120/80', oxygenSaturation: 98 },
     assignedHospital: null,
@@ -22,7 +22,7 @@ const mockIncidents: Incident[] = [
   {
     id: 'INC-002',
     emergencyType: 'Car Accident',
-    victimLocation: '40.7580,-73.9855',
+    victimLocation: '19.0760,72.8777', // Mumbai
     severity: 'Serious',
     vitals: { heartRate: 100, bloodPressure: '140/90', oxygenSaturation: 95 },
     assignedHospital: null,
@@ -32,7 +32,7 @@ const mockIncidents: Incident[] = [
     {
     id: 'INC-003',
     emergencyType: 'Stroke',
-    victimLocation: '40.7484,-73.9857',
+    victimLocation: '12.9716,77.5946', // Bengaluru
     severity: 'Critical',
     vitals: { heartRate: 85, bloodPressure: '160/100', oxygenSaturation: 92 },
     assignedHospital: null,
