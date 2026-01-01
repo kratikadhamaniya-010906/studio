@@ -1,49 +1,26 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Ambulance as AmbulanceIcon, Hospital as HospitalIcon, LocateIcon, Siren } from 'lucide-react';
 import { MapView } from './map-view';
 import { useToast } from '@/hooks/use-toast';
-import { Ambulance, Hospital } from '@/lib/types';
-import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
+import { Ambulance, Hospital, GeoLocation } from '@/lib/types';
+import { findEmergencyServices, FindEmergencyServicesOutput } from '@/ai/flows/find-emergency-services';
+import { Input } from '../ui/input';
 
 export function UserEmergencyView() {
   const [isSearching, setIsSearching] = useState(false);
-  const [results, setResults] = useState<{ambulance: Ambulance, hospital: Hospital} | null>(null);
-  const [userLocation, setUserLocation] = useState<GeolocationCoordinates | null>(null);
+  const [results, setResults] = useState<FindEmergencyServicesOutput | null>(null);
+  const [locationInput, setLocationInput] = useState('');
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation(position.coords);
-        },
-        (error) => {
-          console.error("Error getting user location: ", error);
-          toast({
-            title: "Location Error",
-            description: "Could not get your location. Please enable location services.",
-            variant: "destructive",
-          })
-        }
-      );
-    } else {
-       toast({
-            title: "Location Error",
-            description: "Geolocation is not supported by this browser.",
-            variant: "destructive",
-        })
-    }
-  }, [toast]);
-
   const handleSearch = async () => {
-    if(!userLocation) {
+    if(!locationInput) {
         toast({
             title: "Location Missing",
-            description: "We need your location to find help. Please enable location services.",
+            description: "Please enter your location to find help.",
             variant: "destructive",
         });
         return;
@@ -53,7 +30,7 @@ export function UserEmergencyView() {
     setResults(null);
     try {
       const response = await findEmergencyServices({
-        userLocation: `${userLocation.latitude},${userLocation.longitude}`
+        userLocation: locationInput
       });
       setResults(response);
     } catch (e) {
@@ -68,6 +45,17 @@ export function UserEmergencyView() {
     }
   };
   
+  const userMapLocation = results ? { 
+    latitude: results.userResolvedLocation.lat, 
+    longitude: results.userResolvedLocation.lng,
+    accuracy: 100,
+    altitude: null,
+    altitudeAccuracy: null,
+    heading: null,
+    speed: null,
+  } : null;
+
+
   return (
     <div className="container mx-auto p-4 md:p-8 flex flex-col items-center">
       <Card className="w-full max-w-4xl mb-8">
@@ -76,12 +64,21 @@ export function UserEmergencyView() {
             <Siren className="h-10 w-10 text-primary-foreground" />
           </div>
           <CardTitle>Emergency Assistance</CardTitle>
-          <CardDescription>Find the nearest ambulance and hospital for your emergency.</CardDescription>
+          <CardDescription>Enter your location to find the nearest ambulance and hospital.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-6">
-          <Button size="lg" onClick={handleSearch} disabled={isSearching || !userLocation} className="w-full max-w-xs">
-            {isSearching ? 'Searching...' : <><LocateIcon className="mr-2" /> Find Help Now</>}
-          </Button>
+          <div className="flex w-full max-w-sm items-center space-x-2">
+            <Input 
+                type="text" 
+                placeholder="E.g., 'Connaught Place, New Delhi'"
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
+                disabled={isSearching}
+            />
+            <Button size="lg" onClick={handleSearch} disabled={isSearching || !locationInput} className="px-4">
+              {isSearching ? 'Searching...' : <><LocateIcon className="mr-2 h-4 w-4" /> Find Help</>}
+            </Button>
+          </div>
 
           {results && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-6">
@@ -115,7 +112,7 @@ export function UserEmergencyView() {
       </Card>
       
       <MapView 
-        userLocation={userLocation}
+        userLocation={userMapLocation}
         ambulance={results?.ambulance}
         hospitals={results ? [results.hospital] : undefined}
       />

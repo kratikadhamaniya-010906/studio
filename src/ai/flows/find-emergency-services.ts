@@ -10,16 +10,19 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { Ambulance, Hospital } from '@/lib/types';
 
 const FindEmergencyServicesInputSchema = z.object({
-  userLocation: z.string().describe("The user's current GPS coordinates."),
+  userLocation: z.string().describe("The user's current location as text (e.g., 'Connaught Place, New Delhi')."),
 });
 export type FindEmergencyServicesInput = z.infer<
   typeof FindEmergencyServicesInputSchema
 >;
 
 const FindEmergencyServicesOutputSchema = z.object({
+  userResolvedLocation: z.object({
+    lat: z.number(),
+    lng: z.number(),
+  }).describe("The resolved latitude and longitude of the user's input location."),
   ambulance: z.object({
     id: z.string().describe('The ID of the ambulance.'),
     location: z.object({
@@ -61,10 +64,11 @@ const prompt = ai.definePrompt({
 
 User's Location: {{{userLocation}}}
 
-1.  **Ambulance:** Find the closest ambulance to the user's location. Provide its ID, current location, and ETA.
-2.  **Hospital:** Find the best hospital nearby. It should be close and have ICU bed availability. Return the hospital's details.
+1.  **Resolve User Location:** First, convert the user's text location into precise latitude and longitude coordinates.
+2.  **Ambulance:** Find the closest ambulance to the user's location. Provide its ID, current location, and ETA.
+3.  **Hospital:** Find the best hospital nearby. It should be close and have ICU bed availability. Return the hospital's details.
 
-Provide a realistic response for an emergency in a major Indian city like Delhi.
+Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
 `,
 });
 
