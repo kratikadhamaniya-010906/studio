@@ -7,24 +7,11 @@ import { Ambulance as AmbulanceIcon, Hospital as HospitalIcon, LocateIcon, Siren
 import { MapView } from './map-view';
 import { useToast } from '@/hooks/use-toast';
 import { Ambulance, Hospital } from '@/lib/types';
-
-// Mock data for hospitals in Delhi
-const MOCK_HOSPITALS: Hospital[] = [
-  { id: 'h1', name: 'Apollo Hospital', address: 'Sarita Vihar, New Delhi', location: { lat: 28.5376, lng: 77.2858 }, distance: 8, eta: 20, specialties: ['Cardiac', 'Trauma'], icuBeds: 15 },
-  { id: 'h2', name: 'Max Hospital', address: 'Saket, New Delhi', location: { lat: 28.5244, lng: 77.2114 }, distance: 5, eta: 15, specialties: ['Stroke', 'General'], icuBeds: 10 },
-  { id: 'h3', name: 'Fortis Escorts', address: 'Okhla, New Delhi', location: { lat: 28.5487, lng: 77.2758 }, distance: 7, eta: 18, specialties: ['Cardiac'], icuBeds: 25 },
-  { id: 'h4', name: 'AIIMS', address: 'Ansari Nagar, New Delhi', location: { lat: 28.5667, lng: 77.2111 }, distance: 6, eta: 17, specialties: ['Trauma', 'General'], icuBeds: 40 },
-];
-
-const MOCK_AMBULANCE: Ambulance = {
-  id: 'AMB-123',
-  location: { lat: 28.55, lng: 77.25 },
-  eta: 5,
-};
+import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
 
 export function UserEmergencyView() {
   const [isSearching, setIsSearching] = useState(false);
-  const [results, setResults] = useState<{ambulance: Ambulance, hospitals: Hospital[]} | null>(null);
+  const [results, setResults] = useState<{ambulance: Ambulance, hospital: Hospital} | null>(null);
   const [userLocation, setUserLocation] = useState<GeolocationCoordinates | null>(null);
   const { toast } = useToast();
 
@@ -52,7 +39,7 @@ export function UserEmergencyView() {
     }
   }, [toast]);
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     if(!userLocation) {
         toast({
             title: "Location Missing",
@@ -63,14 +50,22 @@ export function UserEmergencyView() {
     }
 
     setIsSearching(true);
-    // Simulate API call to find nearest ambulance and hospitals
-    setTimeout(() => {
-      setResults({
-        ambulance: MOCK_AMBULANCE,
-        hospitals: MOCK_HOSPITALS,
+    setResults(null);
+    try {
+      const response = await findEmergencyServices({
+        userLocation: `${userLocation.latitude},${userLocation.longitude}`
       });
+      setResults(response);
+    } catch (e) {
+      console.error(e);
+      toast({
+        title: 'Error Finding Help',
+        description: 'There was a problem contacting the emergency services. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
       setIsSearching(false);
-    }, 2000);
+    }
   };
   
   return (
@@ -110,7 +105,7 @@ export function UserEmergencyView() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-lg font-semibold">{results.hospitals[0].name}</p>
+                  <p className="text-lg font-semibold">{results.hospital.name}</p>
                    <p className="text-muted-foreground">A bed has been reserved.</p>
                 </CardContent>
               </Card>
@@ -122,7 +117,7 @@ export function UserEmergencyView() {
       <MapView 
         userLocation={userLocation}
         ambulance={results?.ambulance}
-        hospitals={results?.hospitals}
+        hospitals={results ? [results.hospital] : undefined}
       />
 
     </div>
