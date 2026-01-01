@@ -32,7 +32,7 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
 
   useEffect(() => {
     if (map && userLocation && isLoaded) {
-        const bounds = new google.maps.LatLngBounds();
+        const bounds = new window.google.maps.LatLngBounds();
         bounds.extend({ lat: userLocation.latitude, lng: userLocation.longitude });
 
         if (ambulance) {
@@ -54,9 +54,14 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
 
   if (loadError) {
     return (
-        <div className="w-full max-w-4xl h-[500px] rounded-lg overflow-hidden relative flex flex-col items-center justify-center bg-muted">
-            <p className="font-semibold text-destructive">Error loading map.</p>
-            <p className="text-muted-foreground text-center">Please ensure you have a valid Google Maps API key in your `.env` file.</p>
+        <div className="w-full max-w-4xl h-[500px] rounded-lg overflow-hidden relative flex flex-col items-center justify-center bg-muted text-center p-4">
+            <p className="font-semibold text-destructive text-lg">Map Error: API Key is missing or invalid.</p>
+            <p className="text-muted-foreground mt-2">
+              Please add your Google Maps API key to the <code className="font-mono bg-card px-1 py-0.5 rounded">.env</code> file in your project root.
+            </p>
+             <p className="text-muted-foreground text-sm mt-1">
+              It should look like: <code className="font-mono bg-card px-1 py-0.5 rounded">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="YOUR_KEY_HERE"</code>
+            </p>
         </div>
     );
   }
