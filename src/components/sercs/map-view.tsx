@@ -3,8 +3,6 @@
 
 import { GoogleMap, useJsApiLoader, MarkerF } from '@react-google-maps/api';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Image from 'next/image';
 import { Ambulance, Hospital } from '@/lib/types';
 import { useEffect, useState } from 'react';
 
@@ -28,8 +26,6 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
   });
 
-  const userMapImage = PlaceHolderImages.find(p => p.id === 'user-map');
-
   useEffect(() => {
     if (map && userLocation && isLoaded) {
         const bounds = new window.google.maps.LatLngBounds();
@@ -51,7 +47,6 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
     }
   }, [userLocation, ambulance, hospitals, map, isLoaded]);
 
-
   if (loadError) {
     return (
         <div className="w-full max-w-4xl h-[500px] rounded-lg overflow-hidden relative flex flex-col items-center justify-center bg-muted text-center p-4">
@@ -70,6 +65,7 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
     return <Skeleton className="w-full max-w-4xl h-[500px] rounded-lg" />;
   }
 
+  // Moved icon definitions inside the render block after isLoaded check
   const USER_ICON = {
       path: 'M-1.54,21.52c-2.4-3.52-3.95-6.1-3.95-7.72,0-3.41,2.75-6.15,6.15-6.15s6.15,2.75,6.15,6.15c0,1.62-1.55,4.2-3.95,7.72-.85,1.25-1.4,1.98-2.2,1.98s-1.35-.73-2.2-1.98zM.6,10.25c-1.77,0-3.2-1.43-3.2-3.2s1.43-3.2,3.2-3.2,3.2,1.43,3.2,3.2-1.43,3.2-3.2,3.2z',
       fillColor: '#1976D2',
