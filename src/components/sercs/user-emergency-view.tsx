@@ -3,13 +3,28 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Ambulance, Hospital, LocateIcon, Siren } from 'lucide-react';
+import { Ambulance as AmbulanceIcon, Hospital as HospitalIcon, LocateIcon, Siren } from 'lucide-react';
 import { MapView } from './map-view';
 import { useToast } from '@/hooks/use-toast';
+import { Ambulance, Hospital } from '@/lib/types';
+
+// Mock data for hospitals in Delhi
+const MOCK_HOSPITALS: Hospital[] = [
+  { id: 'h1', name: 'Apollo Hospital', address: 'Sarita Vihar, New Delhi', location: { lat: 28.5376, lng: 77.2858 }, distance: 8, eta: 20, specialties: ['Cardiac', 'Trauma'], icuBeds: 15 },
+  { id: 'h2', name: 'Max Hospital', address: 'Saket, New Delhi', location: { lat: 28.5244, lng: 77.2114 }, distance: 5, eta: 15, specialties: ['Stroke', 'General'], icuBeds: 10 },
+  { id: 'h3', name: 'Fortis Escorts', address: 'Okhla, New Delhi', location: { lat: 28.5487, lng: 77.2758 }, distance: 7, eta: 18, specialties: ['Cardiac'], icuBeds: 25 },
+  { id: 'h4', name: 'AIIMS', address: 'Ansari Nagar, New Delhi', location: { lat: 28.5667, lng: 77.2111 }, distance: 6, eta: 17, specialties: ['Trauma', 'General'], icuBeds: 40 },
+];
+
+const MOCK_AMBULANCE: Ambulance = {
+  id: 'AMB-123',
+  location: { lat: 28.55, lng: 77.25 },
+  eta: 5,
+};
 
 export function UserEmergencyView() {
   const [isSearching, setIsSearching] = useState(false);
-  const [results, setResults] = useState<{ambulance: string, hospital: string} | null>(null);
+  const [results, setResults] = useState<{ambulance: Ambulance, hospitals: Hospital[]} | null>(null);
   const [userLocation, setUserLocation] = useState<GeolocationCoordinates | null>(null);
   const { toast } = useToast();
 
@@ -48,11 +63,11 @@ export function UserEmergencyView() {
     }
 
     setIsSearching(true);
-    // Simulate API call
+    // Simulate API call to find nearest ambulance and hospitals
     setTimeout(() => {
       setResults({
-        ambulance: 'AMB-123 (5 mins away)',
-        hospital: 'City General Hospital (15 mins away)',
+        ambulance: MOCK_AMBULANCE,
+        hospitals: MOCK_HOSPITALS,
       });
       setIsSearching(false);
     }, 2000);
@@ -78,24 +93,24 @@ export function UserEmergencyView() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Ambulance className="text-primary" />
+                    <AmbulanceIcon className="text-primary" />
                     Nearest Ambulance
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-lg font-semibold">{results.ambulance}</p>
+                  <p className="text-lg font-semibold">{results.ambulance.id} ({results.ambulance.eta} mins away)</p>
                   <p className="text-muted-foreground">En route to your location.</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Hospital className="text-primary" />
+                    <HospitalIcon className="text-primary" />
                     Recommended Hospital
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-lg font-semibold">{results.hospital}</p>
+                  <p className="text-lg font-semibold">{results.hospitals[0].name}</p>
                    <p className="text-muted-foreground">A bed has been reserved.</p>
                 </CardContent>
               </Card>
@@ -104,7 +119,11 @@ export function UserEmergencyView() {
         </CardContent>
       </Card>
       
-      <MapView userLocation={userLocation}/>
+      <MapView 
+        userLocation={userLocation}
+        ambulance={results?.ambulance}
+        hospitals={results?.hospitals}
+      />
 
     </div>
   );

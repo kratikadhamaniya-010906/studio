@@ -6,15 +6,27 @@ export type Vitals = {
 
 export type Severity = 'Critical' | 'Serious' | 'Stable';
 
+export type GeoLocation = {
+    lat: number;
+    lng: number;
+}
+
 export type Hospital = {
   id: string;
   name: string;
-  location: string;
+  address: string;
+  location: GeoLocation;
   distance: number;
   eta: number;
   specialties: ('Cardiac' | 'Stroke' | 'Trauma' | 'General')[];
   icuBeds: number;
 };
+
+export type Ambulance = {
+    id: string;
+    location: GeoLocation;
+    eta: number;
+}
 
 export type Incident = {
   id: string;
