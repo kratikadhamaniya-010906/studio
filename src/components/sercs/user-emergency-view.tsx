@@ -1,17 +1,52 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Ambulance, Hospital, LocateIcon, Siren } from 'lucide-react';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { MapView } from './map-view';
+import { useToast } from '@/hooks/use-toast';
 
 export function UserEmergencyView() {
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<{ambulance: string, hospital: string} | null>(null);
+  const [userLocation, setUserLocation] = useState<GeolocationCoordinates | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation(position.coords);
+        },
+        (error) => {
+          console.error("Error getting user location: ", error);
+          toast({
+            title: "Location Error",
+            description: "Could not get your location. Please enable location services.",
+            variant: "destructive",
+          })
+        }
+      );
+    } else {
+       toast({
+            title: "Location Error",
+            description: "Geolocation is not supported by this browser.",
+            variant: "destructive",
+        })
+    }
+  }, [toast]);
 
   const handleSearch = () => {
+    if(!userLocation) {
+        toast({
+            title: "Location Missing",
+            description: "We need your location to find help. Please enable location services.",
+            variant: "destructive",
+        });
+        return;
+    }
+
     setIsSearching(true);
     // Simulate API call
     setTimeout(() => {
@@ -23,8 +58,6 @@ export function UserEmergencyView() {
     }, 2000);
   };
   
-  const mapImage = PlaceHolderImages.find((img) => img.id === 'user-map');
-
   return (
     <div className="container mx-auto p-4 md:p-8 flex flex-col items-center">
       <Card className="w-full max-w-4xl mb-8">
@@ -36,7 +69,7 @@ export function UserEmergencyView() {
           <CardDescription>Find the nearest ambulance and hospital for your emergency.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-6">
-          <Button size="lg" onClick={handleSearch} disabled={isSearching} className="w-full max-w-xs">
+          <Button size="lg" onClick={handleSearch} disabled={isSearching || !userLocation} className="w-full max-w-xs">
             {isSearching ? 'Searching...' : <><LocateIcon className="mr-2" /> Find Help Now</>}
           </Button>
 
@@ -70,25 +103,9 @@ export function UserEmergencyView() {
           )}
         </CardContent>
       </Card>
+      
+      <MapView userLocation={userLocation}/>
 
-      <div className="w-full max-w-4xl h-96 relative rounded-lg overflow-hidden">
-        {mapImage && (
-            <Image
-                src={mapImage.imageUrl}
-                alt={mapImage.description}
-                data-ai-hint={mapImage.imageHint}
-                fill
-                style={{ objectFit: 'cover' }}
-            />
-        )}
-        <div className="absolute inset-0 bg-black/20" />
-        <div className="absolute inset-0 flex items-center justify-center">
-             <div className="text-center text-white">
-                <h2 className="text-2xl font-bold">Your Location</h2>
-                <p>Map view will be available here.</p>
-             </div>
-        </div>
-      </div>
     </div>
   );
 }
