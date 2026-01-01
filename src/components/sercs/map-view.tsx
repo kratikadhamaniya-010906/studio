@@ -54,19 +54,9 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
 
   if (loadError) {
     return (
-        <div className="w-full max-w-4xl h-[500px] rounded-lg overflow-hidden relative">
-            {userMapImage && 
-                <Image 
-                    src={userMapImage.imageUrl} 
-                    alt={userMapImage.description}
-                    fill
-                    style={{objectFit: 'cover'}}
-                    data-ai-hint={userMapImage.imageHint}
-                />
-            }
-            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                <p className="text-white text-center">Error loading map. Please ensure you have a valid API key.</p>
-            </div>
+        <div className="w-full max-w-4xl h-[500px] rounded-lg overflow-hidden relative flex flex-col items-center justify-center bg-muted">
+            <p className="font-semibold text-destructive">Error loading map.</p>
+            <p className="text-muted-foreground text-center">Please ensure you have a valid Google Maps API key in your `.env` file.</p>
         </div>
     );
   }
@@ -82,15 +72,15 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
       strokeWeight: 0,
       rotation: 0,
       scale: 1.5,
-      anchor: new google.maps.Point(0, 20),
+      anchor: new window.google.maps.Point(0, 20),
   };
   
   const AMBULANCE_ICON = {
       url: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ambulance"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.684-.949V8a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v1.18a1 1 0 0 1-.684.949l-1.923.641A1 1 0 0 0 12 13.72V17a1 1 0 0 0 1 1h2"/><path d="M8 8v4"/><circle cx="17" cy="20" r="2"/><circle cx="7" cy="20" r="2"/></svg>`,
-      scaledSize: new google.maps.Size(40, 40),
-      origin: new google.maps.Point(0, 0),
-      anchor: new google.maps.Point(20, 20),
-      labelOrigin: new google.maps.Point(20, -10)
+      scaledSize: new window.google.maps.Size(40, 40),
+      origin: new window.google.maps.Point(0, 0),
+      anchor: new window.google.maps.Point(20, 20),
+      labelOrigin: new window.google.maps.Point(20, -10)
   };
   
   const HOSPITAL_ICON = {
@@ -99,7 +89,7 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
       fillOpacity: 1,
       strokeWeight: 0,
       scale: 1.2,
-      anchor: new google.maps.Point(12, 12),
+      anchor: new window.google.maps.Point(12, 12),
   };
 
   const center = userLocation ? {
