@@ -17,6 +17,8 @@ import {
   Clock,
   MapPin,
   Lightbulb,
+  ArrowLeft,
+  BedDouble
 } from 'lucide-react';
 import { MapView } from './map-view';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +26,40 @@ import { FindEmergencyServicesOutput } from '@/ai/flows/find-emergency-services'
 import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
+
+function ResultSkeleton() {
+  return (
+    <div className="space-y-6">
+      <Card>
+          <CardHeader>
+              <Skeleton className="h-6 w-3/4" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-4 w-3/4" />
+          </CardContent>
+      </Card>
+      <Card>
+          <CardHeader>
+              <Skeleton className="h-6 w-3/4" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+          </CardContent>
+      </Card>
+      <Card>
+          <CardHeader>
+              <Skeleton className="h-6 w-1/2" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+              <Skeleton className="h-4 w-full" />
+          </CardContent>
+      </Card>
+    </div>
+  )
+}
 
 export function EmergencyResults() {
   const searchParams = useSearchParams();
@@ -79,16 +115,16 @@ export function EmergencyResults() {
   return (
     <main className="min-h-screen bg-background text-foreground p-4 md:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
             <h1 className="text-3xl font-bold tracking-tight">Emergency Response</h1>
-            <p className="text-muted-foreground">
-                Help is on the way for your location: <strong>{location && decodeURIComponent(location)}</strong>
+            <p className="text-muted-foreground mt-1">
+                For: <strong>{location && decodeURIComponent(location)}</strong>
             </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
             <div className="lg:col-span-3">
-                <div className="min-h-[400px] lg:h-full sticky top-8 rounded-xl overflow-hidden shadow-lg border">
+                <div className="min-h-[400px] lg:h-[calc(100vh-12rem)] sticky top-6 rounded-xl overflow-hidden shadow-lg border">
                     <MapView
                         userLocation={userMapLocation}
                         ambulance={results ? {
@@ -110,41 +146,11 @@ export function EmergencyResults() {
                 </div>
             </div>
             <div className="lg:col-span-2 space-y-6">
-                {isSearching && (
-                    <>
-                        <Card>
-                            <CardHeader>
-                                <Skeleton className="h-6 w-3/4" />
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <Skeleton className="h-5 w-1/2" />
-                                <Skeleton className="h-4 w-3/4" />
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader>
-                                <Skeleton className="h-6 w-3/4" />
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <Skeleton className="h-5 w-1/2" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-2/3" />
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader>
-                                <Skeleton className="h-6 w-1/2" />
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <Skeleton className="h-4 w-full" />
-                            </CardContent>
-                        </Card>
-                    </>
-                )}
+                {isSearching && <ResultSkeleton />}
 
                 {results && (
-                    <div className="space-y-6 animate-in fade-in-50">
-                        <Card>
+                    <div className="space-y-6 animate-in fade-in-50 duration-500">
+                        <Card className="border-primary/50 bg-primary/5">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-3">
                                 <AmbulanceIcon className="h-6 w-6 text-primary" />
@@ -152,13 +158,13 @@ export function EmergencyResults() {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2">
-                                <p className="text-lg font-bold text-foreground">
+                                <p className="text-2xl font-bold text-foreground">
                                 Unit {results.ambulance.id}
                                 </p>
                                 <div className="flex items-center gap-2 text-muted-foreground">
                                 <Clock className="h-4 w-4" />
                                 <span>
-                                    Estimated Arrival: <b>{results.ambulance.eta_to_user} mins</b>
+                                    Estimated Arrival: <b className="text-lg text-foreground">{results.ambulance.eta_to_user} mins</b>
                                 </span>
                                 </div>
                             </CardContent>
@@ -166,30 +172,31 @@ export function EmergencyResults() {
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-3">
-                                <HospitalIcon className="h-6 w-6 text-primary" />
+                                <HospitalIcon className="h-6 w-6 text-accent" />
                                 Recommended Hospital
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2">
-                                <p className="text-lg font-bold text-foreground">
+                            <CardContent className="space-y-3">
+                                <p className="text-xl font-bold text-foreground">
                                 {results.recommended_hospital.name}
                                 </p>
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                <MapPin className="h-4 w-4" />
+                                <div className="flex items-start gap-2 text-muted-foreground">
+                                <MapPin className="h-4 w-4 mt-1 shrink-0" />
                                 <span>{results.recommended_hospital.address}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-muted-foreground">
-                                <Clock className="h-4 w-4" />
+                                <Clock className="h-4 w-4 shrink-0" />
                                 <span>ETA from your location: <b>{results.recommended_hospital.eta} mins</b></span>
                                 </div>
-                                <p className="text-sm text-primary font-semibold pt-2">
-                                  {results.recommended_hospital.beds_available} ICU beds available. A bed has been reserved.
+                                <p className="text-sm text-primary font-semibold pt-2 flex items-center gap-2">
+                                  <BedDouble className="h-4 w-4" />
+                                  <span>{results.recommended_hospital.beds_available} ICU beds available. A bed has been reserved.</span>
                                 </p>
                             </CardContent>
                         </Card>
-                         <Card className="bg-accent/20 border-accent/50">
+                         <Card className="bg-accent/10 border-accent/30">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-3 text-accent-foreground/80">
+                                <CardTitle className="flex items-center gap-3 text-accent-foreground/80 text-base font-semibold">
                                   <Lightbulb className="h-5 w-5 text-accent" />
                                   AI Dispatcher Note
                                 </CardTitle>
@@ -202,7 +209,10 @@ export function EmergencyResults() {
                 )}
                  <div className="text-center pt-4">
                     <Button asChild variant="outline">
-                        <Link href="/">Request New Assistance</Link>
+                        <Link href="/">
+                          <ArrowLeft className="mr-2 h-4 w-4" />
+                          New Request
+                        </Link>
                     </Button>
                 </div>
             </div>

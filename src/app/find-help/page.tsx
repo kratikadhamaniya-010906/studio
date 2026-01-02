@@ -43,17 +43,17 @@ export default function FindHelpPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
-      <Card className="w-full max-w-2xl shadow-2xl">
+      <Card className="w-full max-w-lg shadow-2xl animate-in fade-in-0 zoom-in-95 duration-300">
         <form onSubmit={handleSubmit}>
           <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-bold">Request Emergency Assistance</CardTitle>
+            <CardTitle className="text-3xl font-bold">Request Assistance</CardTitle>
             <CardDescription className="text-lg">
-              Enter your details below. Help is moments away.
+              Help is moments away.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-                <Label htmlFor="location" className="text-base">Step 1: What is your location?</Label>
+          <CardContent className="space-y-8 px-4 sm:px-6">
+            <div className="space-y-3">
+                <Label htmlFor="location" className="text-base font-semibold">Step 1: What is your location?</Label>
                 <div className="flex w-full items-center space-x-2">
                 <Input
                     id="location"
@@ -68,8 +68,9 @@ export default function FindHelpPage() {
                 />
                 <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
+                    className="h-12 w-12 shrink-0"
                     disabled
                     aria-label="Use current location"
                 >
@@ -78,9 +79,9 @@ export default function FindHelpPage() {
                 </div>
             </div>
             
-            <div className="space-y-3">
-                <Label className="text-base">Step 2: What is the nature of the emergency?</Label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="space-y-4">
+                <Label className="text-base font-semibold">Step 2: What is the nature of the emergency?</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 {emergencyTypes.map(({id, label, icon: Icon}) => (
                     <button
                         key={id}
@@ -88,9 +89,9 @@ export default function FindHelpPage() {
                         onClick={() => setSelectedEmergency(id)}
                         disabled={isSubmitting}
                         className={cn(
-                            "flex flex-col items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all",
+                            "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-lg border-2 transition-all aspect-square",
                             selectedEmergency === id
-                            ? 'border-primary bg-primary/10 text-primary'
+                            ? 'border-primary bg-primary/10 text-primary shadow-md'
                             : 'border-border hover:border-primary/50 hover:bg-accent/50'
                         )}
                     >
@@ -102,15 +103,15 @@ export default function FindHelpPage() {
             </div>
 
           </CardContent>
-          <CardFooter>
+          <CardFooter className="p-4 sm:p-6">
             <Button
                 type="submit"
                 size="lg"
                 disabled={isSubmitting || !locationInput}
-                className="w-full h-14 text-lg"
+                className="w-full h-14 text-lg font-bold"
               >
                 {isSubmitting ? (
-                  'Searching for Help...'
+                  'Searching...'
                 ) : (
                   <>
                     Find Help Now <ArrowRight className="ml-2 h-5 w-5" />
