@@ -24,6 +24,7 @@ import { FindEmergencyServicesOutput } from '@/ai/flows/find-emergency-services'
 import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
 import { Input } from '../ui/input';
 import { Skeleton } from '../ui/skeleton';
+import Link from 'next/link';
 
 export function UserEmergencyView() {
   const [isSearching, setIsSearching] = useState(false);
@@ -77,6 +78,11 @@ export function UserEmergencyView() {
 
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
+      <div className="absolute top-4 right-4">
+        <Button asChild variant="outline">
+            <Link href="/admin">Admin View</Link>
+        </Button>
+      </div>
       <div className="max-w-4xl mx-auto grid gap-8">
 
         <Card className="w-full">

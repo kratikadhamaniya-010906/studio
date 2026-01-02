@@ -10,13 +10,15 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 interface IncidentsListProps {
   incidents: Incident[];
   onSelectIncident: (incident: Incident) => void;
+  selectedIncidentId?: string | null;
 }
 
-export function IncidentsList({ incidents, onSelectIncident }: IncidentsListProps) {
+export function IncidentsList({ incidents, onSelectIncident, selectedIncidentId }: IncidentsListProps) {
     const getSeverityBadgeVariant = (severity: Incident['severity']) => {
         switch(severity) {
             case 'Critical': return 'destructive';
@@ -46,7 +48,7 @@ export function IncidentsList({ incidents, onSelectIncident }: IncidentsListProp
               <TableRow
                 key={incident.id}
                 onClick={() => onSelectIncident(incident)}
-                className="cursor-pointer"
+                className={cn("cursor-pointer", selectedIncidentId === incident.id && 'bg-muted/50')}
               >
                 <TableCell>{incident.id}</TableCell>
                 <TableCell>{incident.emergencyType}</TableCell>
