@@ -10,40 +10,53 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { hospitalLookupTool } from './hospital-lookup-tool';
 
 const FindEmergencyServicesInputSchema = z.object({
-  userLocation: z.string().describe("The user's current location as text (e.g., 'Connaught Place, New Delhi')."),
+  userLocation: z
+    .string()
+    .describe(
+      "The user's current location as text (e.g., 'Connaught Place, New Delhi')."
+    ),
+  emergencyType: z
+    .string()
+    .describe('The type of emergency (e.g., "Cardiac", "Accident").'),
 });
 export type FindEmergencyServicesInput = z.infer<
   typeof FindEmergencyServicesInputSchema
 >;
 
 const FindEmergencyServicesOutputSchema = z.object({
-  userResolvedLocation: z.object({
-    lat: z.number(),
-    lng: z.number(),
-  }).describe("The resolved latitude and longitude of the user's input location."),
-  ambulance: z.object({
-    id: z.string().describe('The ID of the ambulance.'),
-    location: z.object({
+  userResolvedLocation: z
+    .object({
       lat: z.number(),
       lng: z.number(),
-    }),
-    eta: z.number().describe('The estimated time of arrival in minutes.'),
-  }),
-  hospital: z.object({
+    })
+    .describe(
+      "The resolved latitude and longitude of the user's input location."
+    ),
+  recommended_hospital: z.object({
+    name: z.string(),
     id: z.string(),
-    name: z.string().describe('The name of the recommended hospital.'),
+    beds_available: z.number(),
+    eta: z.number(),
     address: z.string(),
     location: z.object({
       lat: z.number(),
       lng: z.number(),
     }),
-    distance: z.number(),
-    eta: z.number(),
-    specialties: z.array(z.string()),
-    icuBeds: z.number().describe('Number of available ICU beds.'),
   }),
+  ambulance: z.object({
+    id: z.string().describe('The ID of the ambulance.'),
+    eta_to_user: z.number().describe('The estimated time of arrival in minutes.'),
+     location: z.object({
+      lat: z.number(),
+      lng: z.number(),
+    }),
+  }),
+  ai_reasoning: z
+    .string()
+    .describe('Short explanation of why this hospital was chosen over others.'),
 });
 
 export type FindEmergencyServicesOutput = z.infer<
@@ -60,16 +73,28 @@ const prompt = ai.definePrompt({
   name: 'findEmergencyServicesPrompt',
   input: { schema: FindEmergencyServicesInputSchema },
   output: { schema: FindEmergencyServicesOutputSchema },
-  prompt: `You are an emergency response assistant for India. Your task is to find the nearest available ambulance and the most suitable hospital for a user in distress.
+  tools: [hospitalLookupTool],
+  prompt: `You are the SERCS Emergency Dispatcher AI. Your goal is to minimize 'Search Time Latency'.
 
-User's Location: {{{userLocation}}}
+Inputs:
+1. User Location: {{{userLocation}}}
+2. Emergency Type: {{{emergencyType}}}
 
-1.  **Resolve User Location:** First, convert the user's text location into precise latitude and longitude coordinates.
-2.  **Ambulance:** Find the closest ambulance to the user's location. Provide its ID, current location, and ETA.
-3.  **Hospital:** Find the best hospital nearby. It should be close and have ICU bed availability. Return the hospital's details.
+Your Logic:
+1. Resolve the User's text location to coordinates.
+2. Use the 'lookupHospitals' tool to get a list of nearby hospitals with their real-time bed availability, specialty, and location.
+3. If the emergency is 'Cardiac' or 'Accident', prioritize hospitals with available ICU/Trauma beds, even if they are slightly further away. For other emergencies, prioritize the closest hospital with any available bed.
+4. Calculate the fastest route to the selected hospital.
+5. Select the 1 closest available ambulance to the user's location.
 
 Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
-`,
+
+Output (Strict JSON): {
+  'userResolvedLocation': {'lat', 'lng'},
+  'recommended_hospital': {'name', 'id', 'beds_available', 'eta', 'address', 'location'},
+  'ambulance': {'id', 'eta_to_user', 'location'},
+  'ai_reasoning': 'Short explanation of why this hospital was chosen over others.'
+}`,
 });
 
 const findEmergencyServicesFlow = ai.defineFlow(
