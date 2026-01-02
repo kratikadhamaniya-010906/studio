@@ -5,23 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Phone } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 export default function WelcomePage() {
   return (
-    <div className="relative min-h-screen w-full">
-      <Image
-        src="https://images.unsplash.com/photo-1588286840433-f5ea39374313?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxEZWxoaSUyMG1hcHxlbnwwfHx8fDE3MjE0MDYzODV8MA&ixlib=rb-4.1.0&q=80&w=1080"
-        alt="Map background"
-        fill
-        className="object-cover object-center z-0"
-        data-ai-hint="Delhi map"
-      />
-       <div className="absolute inset-0 bg-black/40 z-10" />
-
-       <div className="absolute top-4 right-4 z-20">
-        <Button asChild variant="secondary" className="bg-white/90 text-black hover:bg-white">
-            <Link href="/admin">Admin View</Link>
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-center bg-background text-foreground p-4">
+      <div className="absolute top-4 right-4 z-20 space-x-2">
+        <Button asChild variant="outline">
+            <Link href="/login">Login</Link>
+        </Button>
+        <Button asChild>
+            <Link href="/signup">Sign Up</Link>
         </Button>
       </div>
       
@@ -36,7 +29,7 @@ export default function WelcomePage() {
           <CardContent className="flex flex-col gap-4 px-6 pb-6 sm:px-8 sm:pb-8">
             <Button asChild size="lg" className="h-14 text-lg w-full">
               <Link href="/find-help">
-                Get Emergency Help <ArrowRight className="ml-2 h-5 w-5" />
+                Get Started <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="h-14 text-lg w-full">

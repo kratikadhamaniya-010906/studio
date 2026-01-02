@@ -38,3 +38,5 @@ export type Incident = {
   ambulanceId: string;
   status: 'Dispatched' | 'On Scene' | 'En Route' | 'Arrived' | 'Resolved';
 };
+
+export type UserRole = 'patient' | 'hospital' | 'ambulance';

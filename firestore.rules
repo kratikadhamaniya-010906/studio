@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Rules for the 'users' collection
+    match /users/{userId} {
+      // Allow anyone to create their own user profile (on signup)
+      allow create: if isSignedIn() && isOwner(userId);
+      
+      // Allow authenticated users to read any profile (for now)
+      allow read: if isSignedIn();
+      
+      // Allow users to update their own profile
+      allow update: if isSignedIn() && isOwner(userId);
+
+      // Disallow deletion of user profiles
+      allow delete: if false;
+    }
+  }
+}
