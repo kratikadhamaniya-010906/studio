@@ -4,7 +4,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Phone } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 
 export default function WelcomePage() {
@@ -16,23 +15,13 @@ export default function WelcomePage() {
         </Button>
       </div>
       <Card className="w-full max-w-3xl shadow-2xl text-center overflow-hidden">
-        <div className="bg-primary/10 p-8">
-            <Image 
-                src="https://picsum.photos/seed/sercs-hero/600/300"
-                alt="Stylized medical illustration"
-                width={600}
-                height={300}
-                data-ai-hint="medical abstract"
-                className="w-full h-auto rounded-lg object-cover"
-            />
-        </div>
-        <CardHeader>
+        <CardHeader className="p-8">
           <CardTitle className="text-4xl font-bold">Welcome to SERCS</CardTitle>
           <CardDescription className="text-xl text-muted-foreground mt-2">
             Smart Emergency Response & Coordination System
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col sm:flex-row gap-4 justify-center p-6">
+        <CardContent className="flex flex-col sm:flex-row gap-4 justify-center p-6 pt-0">
           <Button asChild size="lg" className="h-14 text-lg w-full sm:w-auto">
             <Link href="/find-help">
               Get Started <ArrowRight className="ml-2 h-5 w-5" />
