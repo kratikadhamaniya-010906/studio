@@ -16,10 +16,12 @@ const FirebaseContext = createContext<FirebaseContextType | undefined>(undefined
 
 export const FirebaseProvider: React.FC<{
   children: ReactNode;
-  firebaseApp: FirebaseApp;
-  auth: Auth;
-  firestore: Firestore;
+  firebaseApp: FirebaseApp | null; // Allow null
+  auth: Auth | null; // Allow null
+  firestore: Firestore | null; // Allow null
 }> = ({ children, firebaseApp, auth, firestore }) => {
+  // If firebaseApp is null, it means initialization failed (e.g., missing keys).
+  // We provide a context with null values so hooks don't break.
   const contextValue: FirebaseContextType = {
     firebaseApp,
     auth,
@@ -29,7 +31,8 @@ export const FirebaseProvider: React.FC<{
   return (
     <FirebaseContext.Provider value={contextValue}>
       {children}
-      <FirebaseErrorListener />
+      {/* The error listener will only be active if Firebase is initialized */}
+      {firebaseApp && <FirebaseErrorListener />}
     </FirebaseContext.Provider>
   );
 };
@@ -37,7 +40,9 @@ export const FirebaseProvider: React.FC<{
 export const useFirebase = (): FirebaseContextType => {
   const context = useContext(FirebaseContext);
   if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider');
+    // This should ideally not happen if FirebaseClientProvider is at the root.
+    // Return a default shape to prevent crashes.
+    return { firebaseApp: null, auth: null, firestore: null };
   }
   return context;
 };

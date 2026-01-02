@@ -28,7 +28,7 @@ export default function WelcomePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4 px-6 pb-6 sm:px-8 sm:pb-8">
             <Button asChild size="lg" className="h-14 text-lg w-full">
-              <Link href="/find-help">
+              <Link href="/login">
                 Get Started <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
