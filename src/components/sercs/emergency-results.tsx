@@ -15,6 +15,8 @@ import {
   ArrowLeft,
   Clock,
   Bed,
+  Phone,
+  Share2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '../ui/skeleton';
@@ -72,12 +74,12 @@ const InfoCard = ({
   icon: React.ElementType;
   children: React.ReactNode;
 }) => (
-  <Card className="shadow-md">
-    <CardContent className="p-6 flex items-start gap-4">
+  <Card className="shadow-md overflow-hidden">
+    <CardContent className="p-5 flex items-start gap-4">
         <Icon className="h-8 w-8 text-primary mt-1" />
         <div className="flex-1">
             <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
-            <div className="space-y-1 text-muted-foreground whitespace-pre-line">
+            <div className="space-y-1 text-muted-foreground whitespace-pre-line text-sm">
                 {children}
             </div>
         </div>
@@ -123,6 +125,21 @@ export function EmergencyResults() {
     }
   }, [incident, firestore, incidentId, toast]);
 
+  const handleShare = () => {
+    if (navigator.share && incident) {
+      navigator.share({
+        title: 'Emergency Update',
+        text: `Help is on the way for ${incident.location}. Ambulance ${incident.ambulanceUnit} is en route. Patient is being taken to ${incident.hospitalName}.`,
+      }).catch((shareError) => console.error("Share failed:", shareError));
+    } else {
+      toast({
+        title: "Share Not Available",
+        description: "Your browser does not support the share feature."
+      })
+    }
+  };
+
+
   if (error) {
      toast({
         title: 'Error Loading Incident',
@@ -149,16 +166,29 @@ export function EmergencyResults() {
           {incident && (
             <div className="space-y-4 animate-in fade-in-50 duration-500">
               <InfoCard title="Ambulance Dispatched" icon={AmbulanceIcon}>
-                <p>Unit: {incident.ambulanceUnit}</p>
-                <p>Estimated Arrival: {incident.ambulanceETA} mins</p>
+                <p>Unit: <b>{incident.ambulanceUnit}</b></p>
+                <p>Estimated Arrival: <b>{incident.ambulanceETA} mins</b></p>
               </InfoCard>
 
               <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
-                 <p>{incident.hospitalName}</p>
+                 <p className="font-bold text-base text-foreground">{incident.hospitalName}</p>
                  <p>{incident.hospitalAddress}</p>
-                 <p>ETA: {incident.hospitalETA} mins</p>
-                 <p>{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>
+                 <p>ETA: <b>{incident.hospitalETA} mins</b></p>
+                 <div className="flex items-center gap-2 pt-1">
+                    <Bed className="h-4 w-4 text-primary" />
+                    <p className="font-semibold text-primary">{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>
+                 </div>
               </InfoCard>
+               <div className="grid grid-cols-2 gap-4 pt-4">
+                  <Button variant="outline" size="lg" className="h-12" asChild>
+                    <a href="tel:102">
+                      <Phone className="mr-2 h-5 w-5" /> Call Hospital
+                    </a>
+                  </Button>
+                  <Button variant="outline" size="lg" className="h-12" onClick={handleShare}>
+                    <Share2 className="mr-2 h-5 w-5" /> Share Status
+                  </Button>
+                </div>
             </div>
           )}
 
