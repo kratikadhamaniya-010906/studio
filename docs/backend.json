@@ -55,12 +55,31 @@
         "emergencyType",
         "location",
         "status",
-        "createdAt",
-        "ambulanceUnit",
-        "ambulanceETA",
-        "hospitalName",
-        "hospitalETA",
-        "icuBeds"
+        "createdAt"
+      ]
+    },
+    "Hospital": {
+      "title": "Hospital",
+      "description": "Represents a hospital with its details.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the hospital."
+        },
+        "beds_available": {
+          "type": "number",
+          "description": "Number of available ICU beds."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the hospital is located."
+        }
+      },
+      "required": [
+        "name",
+        "beds_available",
+        "city"
       ]
     }
   },
@@ -73,6 +92,12 @@
         "$ref": "#/entities/Incident"
       },
       "description": "Stores individual emergency incident records."
+    },
+    "/hospitals/{hospitalId}": {
+      "schema": {
+        "$ref": "#/entities/Hospital"
+      },
+      "description": "Stores hospital records."
     }
   }
 }
