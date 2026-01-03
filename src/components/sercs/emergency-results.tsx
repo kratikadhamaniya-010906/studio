@@ -13,11 +13,7 @@ import { Button } from '@/components/ui/button';
 import {
   Ambulance as AmbulanceIcon,
   Hospital as HospitalIcon,
-  Clock,
-  MapPin,
   ArrowLeft,
-  BedDouble,
-  HeartPulse,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -26,17 +22,6 @@ import {
 } from '@/ai/flows/find-emergency-services';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
-
-const firstAidTips: { [key: string]: string } = {
-    'Accident': "Apply firm, direct pressure to any bleeding wounds using a clean cloth. Do not remove any impaled objects.",
-    'Cardiac': "Help them sit in a comfortable position, leaning back. If they have prescribed chest pain medication, help them take it.",
-    'Burn': "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments.",
-    'Stroke': "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit.",
-    'Pregnancy': "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance.",
-    'Trauma': "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine.",
-    'SOS': "If safe, check if the person is responsive and breathing. Clear their airway if necessary by tilting their head back gently."
-};
-
 
 function ResultSkeleton() {
   return (
@@ -47,7 +32,6 @@ function ResultSkeleton() {
         </CardHeader>
         <CardContent className="space-y-3">
           <Skeleton className="h-5 w-1/2" />
-          <Skeleton className="h-4 w-3/4" />
         </CardContent>
       </Card>
       <Card>
@@ -56,16 +40,6 @@ function ResultSkeleton() {
         </CardHeader>
         <CardContent className="space-y-3">
           <Skeleton className="h-5 w-1/2" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-1/2" />
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Skeleton className="h-4 w-full" />
         </CardContent>
       </Card>
     </div>
@@ -83,9 +57,6 @@ export function EmergencyResults() {
     null
   );
   
-  const suggestion = firstAidTips[emergencyType] || "Keep the person calm and comfortable while waiting for help.";
-
-
   useEffect(() => {
     if (location && emergencyType) {
       const decodedLocation = decodeURIComponent(location);
@@ -123,7 +94,7 @@ export function EmergencyResults() {
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold tracking-tight">
-            Emergency Response
+            Help is on the way
           </h1>
           <p className="text-muted-foreground mt-1">
             For: <strong>{location && decodeURIComponent(location)}</strong>
@@ -142,66 +113,23 @@ export function EmergencyResults() {
                     Ambulance Dispatched
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-2xl font-bold text-foreground">
-                    Unit {results.ambulance.id}
-                  </p>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Clock className="h-4 w-4" />
-                    <span>
-                      Estimated Arrival:{' '}
-                      <b className="text-lg text-foreground">
-                        {results.ambulance.eta_to_user} mins
-                      </b>
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              
-              <Card className="bg-green-50 border-green-200">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
-                    <HeartPulse className="h-5 w-5 text-green-600" />
-                    First-Aid Suggestion
-                  </CardTitle>
-                </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-green-900">
-                    {suggestion}
+                  <p className="text-2xl font-bold text-foreground">
+                    Ambulance No: {results.ambulance.id}
                   </p>
                 </CardContent>
               </Card>
-              
 
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <HospitalIcon className="h-6 w-6 text-accent-foreground" />
-                    Nearest Hospital
+                    Assigned Hospital
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent>
                   <p className="text-xl font-bold text-foreground">
                     {results.recommended_hospital.name}
-                  </p>
-                  <div className="flex items-start gap-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4 mt-1 shrink-0" />
-                    <span>{results.recommended_hospital.address}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Clock className="h-4 w-4 shrink-0" />
-                    <span>
-                      ETA from your location:{' '}
-                      <b>{results.recommended_hospital.eta} mins</b>
-                    </span>
-                  </div>
-                  <p className="text-sm text-primary font-semibold pt-2 flex items-center gap-2">
-                    <BedDouble className="h-4 w-4" />
-                    <span>
-                      {results.recommended_hospital.beds_available} ICU beds
-                      available.
-                    </span>
                   </p>
                 </CardContent>
               </Card>
