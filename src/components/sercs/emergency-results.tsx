@@ -31,6 +31,7 @@ type Incident = {
   ambulanceUnit: string;
   ambulanceETA: number;
   hospitalName: string;
+  hospitalAddress: string;
   hospitalETA: number;
   icuBeds: number;
   bedReserved: boolean;
@@ -71,15 +72,15 @@ const InfoCard = ({
   icon: React.ElementType;
   children: React.ReactNode;
 }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="flex items-center gap-3">
-        <Icon className="h-6 w-6 text-primary" />
-        {title}
-      </CardTitle>
-    </CardHeader>
-    <CardContent className="space-y-2 text-muted-foreground">
-      {children}
+  <Card className="shadow-md">
+    <CardContent className="p-6 flex items-start gap-4">
+        <Icon className="h-8 w-8 text-primary mt-1" />
+        <div className="flex-1">
+            <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
+            <div className="space-y-1 text-muted-foreground whitespace-pre-line">
+                {children}
+            </div>
+        </div>
     </CardContent>
   </Card>
 );
@@ -90,7 +91,6 @@ export function EmergencyResults() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  // Use the useDoc hook to get live updates for the incident
   const { data: incident, loading, error } = useDoc<Incident>(
     incidentId ? `incidents/${incidentId}` : ''
   );
@@ -105,7 +105,8 @@ export function EmergencyResults() {
           .then(() => {
             toast({
               title: "Bed Reserved!",
-              description: `An ICU bed at ${incident.hospitalName} has been reserved for you.`
+              description: `An ICU bed at ${incident.hospitalName} has been reserved.`,
+              className: "bg-green-100 border-green-300 text-green-800"
             })
           })
           .catch(async (serverError) => {
@@ -142,38 +143,21 @@ export function EmergencyResults() {
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {(loading || !incident) && <ResultSkeleton />}
 
           {incident && (
-            <div className="space-y-6 animate-in fade-in-50 duration-500">
+            <div className="space-y-4 animate-in fade-in-50 duration-500">
               <InfoCard title="Ambulance Dispatched" icon={AmbulanceIcon}>
-                <p className="text-xl font-bold text-foreground">
-                  Unit {incident.ambulanceUnit}
-                </p>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>Estimated Arrival: <b>{incident.ambulanceETA} mins</b></span>
-                </div>
+                <p>Unit: {incident.ambulanceUnit}</p>
+                <p>Estimated Arrival: {incident.ambulanceETA} mins</p>
               </InfoCard>
 
               <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
-                 <p className="text-xl font-bold text-foreground">
-                    {incident.hospitalName}
-                  </p>
-                   <div className="flex items-center gap-2">
-                     <Clock className="h-4 w-4" />
-                    <span>ETA from your location: <b>{incident.hospitalETA} mins</b></span>
-                  </div>
-                  <div className="flex items-center gap-2 font-semibold">
-                      <Bed className="h-4 w-4" />
-                      <span>{incident.icuBeds} ICU beds available</span>
-                  </div>
-                  {incident.bedReserved && (
-                     <p className="text-green-600 font-bold pt-2">
-                        ✓ Bed Reserved
-                     </p>
-                  )}
+                 <p>{incident.hospitalName}</p>
+                 <p>{incident.hospitalAddress}</p>
+                 <p>ETA: {incident.hospitalETA} mins</p>
+                 <p>{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>
               </InfoCard>
             </div>
           )}
