@@ -4,14 +4,17 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Droplet, Flame, Brain, Home, Map, History, User } from 'lucide-react';
+import { Heart, Droplet, Flame, Brain, Home, Map, History, User, Baby, Skull } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 
 const emergencyTypes = [
   { id: 'Accident', label: '🚑 Accident', icon: Droplet },
-  { id: 'Cardiac', label: '❤️ Heart Attack', icon: Heart },
-  { id: 'Burn', label: '🔥 Burn Injury', icon: Flame },
+  { id: 'Cardiac', label: '❤️ Cardiac', icon: Heart },
+  { id: 'Burn', label: '🔥 Burn', icon: Flame },
   { id: 'Stroke', label: '🧠 Stroke', icon: Brain },
+  { id: 'Pregnancy', label: '🤰 Pregnancy', icon: Baby},
+  { id: 'Trauma', label: '💀 Trauma', icon: Skull },
 ];
 
 const Header = () => (
@@ -44,26 +47,33 @@ const BottomNav = () => (
 
 export default function WelcomePage() {
   const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
+  const [location, setLocation] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
   const handleFindHelp = () => {
-    if (!selectedEmergency) return;
+    if (!selectedEmergency || !location) return;
     setIsSubmitting(true);
-    // For now, we'll use a default location. This can be replaced with geolocation later.
-    const encodedLocation = encodeURIComponent("Central Park, New Delhi");
+    const encodedLocation = encodeURIComponent(location);
     const encodedEmergency = encodeURIComponent(selectedEmergency);
     router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
   };
-
-  const Stat = ({ children }: { children: React.ReactNode }) => (
-    <span className="text-primary font-bold">{children}</span>
-  );
 
   return (
     <div className="pb-20">
       <Header />
       <main className="p-4">
+        <Card className="mb-4 p-4 shadow-lg">
+           <h2 className="text-base font-bold my-1.5 mb-3">Your Location</h2>
+           <Input 
+             type="text"
+             placeholder="E.g., 'Connaught Place, New Delhi'"
+             value={location}
+             onChange={(e) => setLocation(e.target.value)}
+             className="h-12 text-base"
+           />
+        </Card>
+        
         <Card className="mb-4 p-4 shadow-lg">
           <h2 className="text-base font-bold my-1.5 mb-3">Select Emergency Type</h2>
           <div className="grid grid-cols-2 gap-2.5">
@@ -82,27 +92,12 @@ export default function WelcomePage() {
           </div>
         </Card>
 
-        <Card className="mb-4 p-4 shadow-lg">
-           <h2 className="text-base font-bold my-1.5 mb-3">Nearest Available Hospital</h2>
-           <p className="font-bold">City Care Hospital</p>
-           <p>Beds: <Stat>6 available</Stat></p>
-           <p>ICU: <Stat>Yes</Stat></p>
-           <p>ETA: 8 minutes</p>
-           <Button 
-            className="w-full mt-2.5 h-12 font-bold"
-            onClick={handleFindHelp}
-            disabled={!selectedEmergency || isSubmitting}
-           >
-            {isSubmitting ? 'Booking...' : 'Book & Navigate'}
-           </Button>
-        </Card>
-        
         <Button 
             className="w-full mt-2.5 h-12 font-bold"
             onClick={handleFindHelp}
-            disabled={!selectedEmergency || isSubmitting}
+            disabled={!selectedEmergency || !location || isSubmitting}
            >
-            {isSubmitting ? 'Calling...' : 'Call Ambulance'}
+            {isSubmitting ? 'Finding Help...' : 'Find Help Now'}
         </Button>
       </main>
       <BottomNav />
