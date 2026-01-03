@@ -7,6 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Heart, Droplet, Flame, Brain, Home, Map, History, User, Baby, Skull } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { BottomNav } from '@/components/sercs/bottom-nav';
+import { useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 const emergencyTypes = [
   { id: 'Accident', label: '🚑 Accident', icon: Droplet },
@@ -23,40 +30,50 @@ const Header = () => (
   </header>
 );
 
-const BottomNav = () => (
-  <div className="fixed bottom-0 left-0 right-0 bg-card border-t flex justify-around py-2.5">
-    <div className="text-center text-primary font-bold text-sm">
-      <Home className="mx-auto mb-1 h-6 w-6" />
-      Home
-    </div>
-    <div className="text-center text-muted-foreground text-sm">
-      <Map className="mx-auto mb-1 h-6 w-6" />
-      Map
-    </div>
-    <div className="text-center text-muted-foreground text-sm">
-      <History className="mx-auto mb-1 h-6 w-6" />
-      History
-    </div>
-    <div className="text-center text-muted-foreground text-sm">
-      <User className="mx-auto mb-1 h-6 w-6" />
-      Profile
-    </div>
-  </div>
-);
-
-
 export default function WelcomePage() {
   const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
-  const handleFindHelp = () => {
-    if (!selectedEmergency || !location) return;
+  const handleFindHelp = async () => {
+    if (!selectedEmergency || !location || !firestore) return;
     setIsSubmitting(true);
-    const encodedLocation = encodeURIComponent(location);
-    const encodedEmergency = encodeURIComponent(selectedEmergency);
-    router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
+
+    try {
+      // Save the incident to Firestore
+      const incidentData = {
+        emergencyType: selectedEmergency,
+        location: location,
+        status: 'Requested',
+        createdAt: serverTimestamp(),
+      };
+      
+      const incidentsCollection = collection(firestore, 'incidents');
+      addDoc(incidentsCollection, incidentData).catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: incidentsCollection.path,
+            operation: 'create',
+            requestResourceData: incidentData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+      });
+      
+      const encodedLocation = encodeURIComponent(location);
+      const encodedEmergency = encodeURIComponent(selectedEmergency);
+      router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
+
+    } catch (error) {
+      console.error("Error saving incident or navigating:", error);
+      toast({
+        title: "Submission Error",
+        description: "Could not save your request. Please try again.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+    }
   };
 
   return (

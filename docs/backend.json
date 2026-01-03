@@ -1,9 +1,40 @@
 {
   "entities": {
+    "Incident": {
+      "title": "Incident",
+      "description": "Represents an emergency incident request.",
+      "type": "object",
+      "properties": {
+        "emergencyType": {
+          "type": "string",
+          "description": "The type of emergency (e.g., Cardiac, Accident)."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the incident as entered by the user."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the incident response."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the incident was created."
+        }
+      },
+      "required": ["emergencyType", "location", "status", "createdAt"]
+    }
   },
   "auth": {
     "providers": []
   },
   "firestore": {
+    "/incidents/{incidentId}": {
+      "schema": {
+        "$ref": "#/entities/Incident"
+      },
+      "description": "Stores individual emergency incident records."
+    }
   }
 }
