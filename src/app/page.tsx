@@ -59,12 +59,12 @@ export default function WelcomePage() {
 
   const debouncedLocation = useDebounce(location, 500); // 500ms debounce delay
 
-  const handleFindHelp = async () => {
-    if (!selectedEmergency || !debouncedLocation || !firestore) {
-      if (!selectedEmergency) {
+  const handleFindHelp = async (emergency: string, helpLocation: string) => {
+    if (!emergency || !helpLocation || !firestore) {
+      if (!emergency) {
         toast({ title: "Select Emergency", description: "Please select an emergency type first.", variant: "destructive" });
       }
-      if (!debouncedLocation) {
+      if (!helpLocation) {
         toast({ title: "Location Missing", description: "Please enter your location.", variant: "destructive" });
       }
       return;
@@ -74,8 +74,8 @@ export default function WelcomePage() {
     try {
       // 1. Get mock emergency service details from the flow
        const services = await findEmergencyServices({
-        userLocation: debouncedLocation,
-        emergencyType: selectedEmergency,
+        userLocation: helpLocation,
+        emergencyType: emergency,
       });
 
       // 2. Create the initial incident document in Firestore
@@ -83,8 +83,8 @@ export default function WelcomePage() {
       const newIncidentRef = doc(incidentsCollection); // Create a reference with a new ID
 
       const incidentData = {
-        emergencyType: selectedEmergency,
-        location: debouncedLocation,
+        emergencyType: emergency,
+        location: helpLocation,
         status: 'Requested',
         createdAt: serverTimestamp(),
         ambulanceUnit: services.ambulance.id,
@@ -120,15 +120,37 @@ export default function WelcomePage() {
     }
   };
 
+  const handleManualFindHelp = () => {
+    handleFindHelp(selectedEmergency!, debouncedLocation);
+  }
+
   const handleSos = () => {
-     if (!location) {
-        toast({ title: "Location Missing", description: "Please enter your location before sending an SOS.", variant: "destructive" });
-        return;
-      }
-      setSelectedEmergency('SOS');
-      // The state update is async, so we pass 'SOS' directly to handleFindHelp
-      // We wrap this in a timeout to ensure state update has a chance to visually complete
-      setTimeout(() => handleFindHelp(), 100);
+    setIsSubmitting(true);
+    toast({
+        title: "SOS Activated",
+        description: "Getting your location and dispatching help..."
+    });
+
+    navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        const currentLocation = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        setLocation(currentLocation);
+        setSelectedEmergency('SOS');
+        // Use the fetched location immediately
+        handleFindHelp('SOS', currentLocation);
+    }, (error) => {
+        console.error("Geolocation error:", error);
+        toast({
+            title: "Location Error",
+            description: "Could not get your location for SOS. Please enable location services and try again, or enter it manually.",
+            variant: "destructive"
+        });
+        setIsSubmitting(false);
+    }, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+    });
   }
   
   const handleUseCurrentLocation = () => {
@@ -175,7 +197,8 @@ export default function WelcomePage() {
         <div className="flex flex-col items-center">
             <button 
                 onClick={handleSos}
-                className="sos-pulse-red relative flex items-center justify-center w-52 h-52 rounded-full bg-red-600 text-white shadow-glow-red"
+                disabled={isSubmitting}
+                className="sos-pulse-red relative flex items-center justify-center w-52 h-52 rounded-full bg-red-600 text-white shadow-glow-red disabled:opacity-70 disabled:bg-red-400 disabled:animate-none"
             >
                 <span className="text-5xl font-black">SOS</span>
             </button>
@@ -205,7 +228,7 @@ export default function WelcomePage() {
     
             <Button 
                 className="w-full mt-4 py-3 h-auto text-base font-bold shadow"
-                onClick={handleFindHelp}
+                onClick={handleManualFindHelp}
                 disabled={!selectedEmergency || !debouncedLocation || isSubmitting}
             >
                 {isSubmitting ? 'Finding Help...' : 'Find Help Now'}
