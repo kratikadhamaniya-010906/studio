@@ -9,10 +9,11 @@ import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/sercs/bottom-nav';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, setDoc, DocumentReference } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
 
 
 const emergencyTypes = [
@@ -71,33 +72,48 @@ export default function WelcomePage() {
     setIsSubmitting(true);
 
     try {
-      // Save the incident to Firestore
+      // 1. Get mock emergency service details from the flow
+       const services = await findEmergencyServices({
+        userLocation: debouncedLocation,
+        emergencyType: selectedEmergency,
+      });
+
+      // 2. Create the initial incident document in Firestore
+      const incidentsCollection = collection(firestore, 'incidents');
+      const newIncidentRef = doc(incidentsCollection); // Create a reference with a new ID
+
       const incidentData = {
         emergencyType: selectedEmergency,
         location: debouncedLocation,
         status: 'Requested',
         createdAt: serverTimestamp(),
+        ambulanceUnit: services.ambulance.id,
+        ambulanceETA: services.ambulance.eta_to_user,
+        hospitalName: services.recommended_hospital.name,
+        hospitalAddress: services.recommended_hospital.address,
+        hospitalETA: services.recommended_hospital.eta,
+        icuBeds: services.recommended_hospital.beds_available,
+        bedReserved: false, // Initially not reserved
       };
-      
-      const incidentsCollection = collection(firestore, 'incidents');
-      addDoc(incidentsCollection, incidentData).catch(async (serverError) => {
+
+      // 3. Save the incident data to Firestore
+      setDoc(newIncidentRef, incidentData).catch(async (serverError) => {
           const permissionError = new FirestorePermissionError({
-            path: incidentsCollection.path,
+            path: newIncidentRef.path,
             operation: 'create',
             requestResourceData: incidentData,
           });
           errorEmitter.emit('permission-error', permissionError);
       });
       
-      const encodedLocation = encodeURIComponent(debouncedLocation);
-      const encodedEmergency = encodeURIComponent(selectedEmergency);
-      router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
+      // 4. Navigate to the results page with the new incident's ID
+      router.push(`/results?incidentId=${newIncidentRef.id}`);
 
     } catch (error) {
-      console.error("Error saving incident or navigating:", error);
+      console.error("Error creating incident or navigating:", error);
       toast({
         title: "Submission Error",
-        description: "Could not save your request. Please try again.",
+        description: "Could not process your request. Please try again.",
         variant: "destructive",
       });
       setIsSubmitting(false);
@@ -110,7 +126,9 @@ export default function WelcomePage() {
         return;
       }
       setSelectedEmergency('SOS');
-      handleFindHelp();
+      // The state update is async, so we pass 'SOS' directly to handleFindHelp
+      // We wrap this in a timeout to ensure state update has a chance to visually complete
+      setTimeout(() => handleFindHelp(), 100);
   }
   
   const handleUseCurrentLocation = () => {

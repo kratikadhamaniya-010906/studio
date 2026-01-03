@@ -21,9 +21,47 @@
           "type": "string",
           "format": "date-time",
           "description": "The timestamp when the incident was created."
+        },
+        "ambulanceUnit": {
+          "type": "string",
+          "description": "The ID of the assigned ambulance unit."
+        },
+        "ambulanceETA": {
+          "type": "number",
+          "description": "Estimated time of arrival for the ambulance in minutes."
+        },
+        "hospitalName": {
+          "type": "string",
+          "description": "The name of the assigned hospital."
+        },
+        "hospitalAddress": {
+          "type": "string",
+          "description": "The address of the assigned hospital."
+        },
+        "hospitalETA": {
+          "type": "number",
+          "description": "Estimated time of arrival to the hospital in minutes."
+        },
+        "icuBeds": {
+          "type": "number",
+          "description": "Number of available ICU beds at the hospital."
+        },
+        "bedReserved": {
+          "type": "boolean",
+          "description": "Indicates if an ICU bed has been reserved."
         }
       },
-      "required": ["emergencyType", "location", "status", "createdAt"]
+      "required": [
+        "emergencyType",
+        "location",
+        "status",
+        "createdAt",
+        "ambulanceUnit",
+        "ambulanceETA",
+        "hospitalName",
+        "hospitalETA",
+        "icuBeds"
+      ]
     }
   },
   "auth": {

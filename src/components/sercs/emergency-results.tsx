@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,14 +13,28 @@ import {
   Ambulance as AmbulanceIcon,
   Hospital as HospitalIcon,
   ArrowLeft,
+  Clock,
+  Bed,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import {
-  FindEmergencyServicesOutput,
-  findEmergencyServices,
-} from '@/ai/flows/find-emergency-services';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
+import { useDoc, useFirestore } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
+type Incident = {
+  id: string;
+  emergencyType: string;
+  location: string;
+  ambulanceUnit: string;
+  ambulanceETA: number;
+  hospitalName: string;
+  hospitalETA: number;
+  icuBeds: number;
+  bedReserved: boolean;
+};
 
 function ResultSkeleton() {
   return (
@@ -32,6 +45,7 @@ function ResultSkeleton() {
         </CardHeader>
         <CardContent className="space-y-3">
           <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="h-4 w-3/4" />
         </CardContent>
       </Card>
       <Card>
@@ -40,54 +54,81 @@ function ResultSkeleton() {
         </CardHeader>
         <CardContent className="space-y-3">
           <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
         </CardContent>
       </Card>
     </div>
   );
 }
 
+const InfoCard = ({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: React.ElementType;
+  children: React.ReactNode;
+}) => (
+  <Card>
+    <CardHeader>
+      <CardTitle className="flex items-center gap-3">
+        <Icon className="h-6 w-6 text-primary" />
+        {title}
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="space-y-2 text-muted-foreground">
+      {children}
+    </CardContent>
+  </Card>
+);
+
 export function EmergencyResults() {
   const searchParams = useSearchParams();
-  const location = searchParams.get('location');
-  const emergencyType = searchParams.get('emergencyType') || 'General';
+  const incidentId = searchParams.get('incidentId');
+  const firestore = useFirestore();
   const { toast } = useToast();
 
-  const [isSearching, setIsSearching] = useState(true);
-  const [results, setResults] = useState<FindEmergencyServicesOutput | null>(
-    null
+  // Use the useDoc hook to get live updates for the incident
+  const { data: incident, loading, error } = useDoc<Incident>(
+    incidentId ? `incidents/${incidentId}` : ''
   );
-  
+
+  // Simulate a bed reservation update after a delay
   useEffect(() => {
-    if (location && emergencyType) {
-      const decodedLocation = decodeURIComponent(location);
-      const decodedEmergencyType = decodeURIComponent(emergencyType);
-
-      const handleSearch = async () => {
-        setIsSearching(true);
-        setResults(null);
-
-        try {
-          const servicesResponse = await findEmergencyServices({
-            userLocation: decodedLocation,
-            emergencyType: decodedEmergencyType,
+    if (incident && !incident.bedReserved && firestore && incidentId) {
+      const timer = setTimeout(() => {
+        const incidentRef = doc(firestore, 'incidents', incidentId);
+        const updateData = { bedReserved: true };
+        updateDoc(incidentRef, updateData)
+          .then(() => {
+            toast({
+              title: "Bed Reserved!",
+              description: `An ICU bed at ${incident.hospitalName} has been reserved for you.`
+            })
+          })
+          .catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+                path: incidentRef.path,
+                operation: 'update',
+                requestResourceData: updateData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
           });
-          setResults(servicesResponse);
-        } catch (e) {
-          console.error(e);
-          toast({
-            title: 'Error Finding Help',
-            description:
-              'There was a problem contacting the emergency dispatch system. Please try again.',
-            variant: 'destructive',
-          });
-        } finally {
-          setIsSearching(false);
-        }
-      };
+      }, 5000); // 5-second delay to simulate backend process
 
-      handleSearch();
+      return () => clearTimeout(timer);
     }
-  }, [location, emergencyType, toast]);
+  }, [incident, firestore, incidentId, toast]);
+
+  if (error) {
+     toast({
+        title: 'Error Loading Incident',
+        description: 'There was a problem loading the incident details. Please try again.',
+        variant: 'destructive',
+      });
+  }
 
   return (
     <main className="min-h-screen bg-background text-foreground p-4 md:p-6">
@@ -97,44 +138,46 @@ export function EmergencyResults() {
             Help is on the way
           </h1>
           <p className="text-muted-foreground mt-1">
-            For: <strong>{location && decodeURIComponent(location)}</strong>
+            Stay calm. Your request has been received.
           </p>
         </div>
 
         <div className="space-y-6">
-          {(isSearching || !results) && <ResultSkeleton />}
+          {(loading || !incident) && <ResultSkeleton />}
 
-          {results && (
+          {incident && (
             <div className="space-y-6 animate-in fade-in-50 duration-500">
-              <Card className="border-primary/50 bg-primary/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3">
-                    <AmbulanceIcon className="h-6 w-6 text-primary" />
-                    Ambulance Dispatched
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold text-foreground">
-                    Ambulance No: {results.ambulance.id}
-                  </p>
-                </CardContent>
-              </Card>
+              <InfoCard title="Ambulance Dispatched" icon={AmbulanceIcon}>
+                <p className="text-xl font-bold text-foreground">
+                  Unit {incident.ambulanceUnit}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  <span>Estimated Arrival: <b>{incident.ambulanceETA} mins</b></span>
+                </div>
+              </InfoCard>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3">
-                    <HospitalIcon className="h-6 w-6 text-accent-foreground" />
-                    Assigned Hospital
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xl font-bold text-foreground">
-                    {results.recommended_hospital.name}
+              <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
+                 <p className="text-xl font-bold text-foreground">
+                    {incident.hospitalName}
                   </p>
-                </CardContent>
-              </Card>
+                   <div className="flex items-center gap-2">
+                     <Clock className="h-4 w-4" />
+                    <span>ETA from your location: <b>{incident.hospitalETA} mins</b></span>
+                  </div>
+                  <div className="flex items-center gap-2 font-semibold">
+                      <Bed className="h-4 w-4" />
+                      <span>{incident.icuBeds} ICU beds available</span>
+                  </div>
+                  {incident.bedReserved && (
+                     <p className="text-green-600 font-bold pt-2">
+                        ✓ Bed Reserved
+                     </p>
+                  )}
+              </InfoCard>
             </div>
           )}
+
           <div className="text-center pt-4">
             <Button asChild variant="outline">
               <Link href="/">
