@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AlertCircle, ArrowRight, LocateIcon, HeartPulse, Car, Brain, Phone } from 'lucide-react';
+import { AlertCircle, ArrowRight, LocateIcon, HeartPulse, Car, Brain, Phone, Baby, Flame } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -15,7 +15,9 @@ const emergencyTypes = [
   { id: 'Cardiac', label: 'Cardiac Event', icon: HeartPulse },
   { id: 'Accident', label: 'Road Accident', icon: Car },
   { id: 'Stroke', label: 'Stroke', icon: Brain },
-  { id: 'General', label: 'Other/Unknown', icon: AlertCircle },
+  { id: 'Pregnancy', label: 'Pregnancy', icon: Baby },
+  { id: 'Burn', label: 'Burn Injury', icon: Flame },
+  { id: 'General', label: 'Other', icon: AlertCircle },
 ];
 
 
@@ -89,7 +91,7 @@ export default function WelcomePage() {
             
             <div className="space-y-4">
                 <Label className="text-base font-semibold">Step 2: What is the nature of the emergency?</Label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-3 gap-3 sm:gap-4">
                 {emergencyTypes.map(({id, label, icon: Icon}) => (
                     <button
                         key={id}

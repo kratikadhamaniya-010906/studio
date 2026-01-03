@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -18,12 +17,13 @@ import {
   MapPin,
   Lightbulb,
   ArrowLeft,
-  BedDouble
+  BedDouble,
+  HeartPulse
 } from 'lucide-react';
 import { MapView } from './map-view';
 import { useToast } from '@/hooks/use-toast';
-import { FindEmergencyServicesOutput } from '@/ai/flows/find-emergency-services';
-import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
+import { FindEmergencyServicesOutput, findEmergencyServices } from '@/ai/flows/find-emergency-services';
+import { FirstAidSuggestion, getFirstAidSuggestion } from '@/ai/flows/get-first-aid-suggestion';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
 
@@ -49,6 +49,14 @@ function ResultSkeleton() {
               <Skeleton className="h-4 w-2/3" />
           </CardContent>
       </Card>
+       <Card>
+          <CardHeader>
+              <Skeleton className="h-6 w-1/2" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+              <Skeleton className="h-4 w-full" />
+          </CardContent>
+      </Card>
       <Card>
           <CardHeader>
               <Skeleton className="h-6 w-1/2" />
@@ -68,22 +76,34 @@ export function EmergencyResults() {
   const { toast } = useToast();
 
   const [isSearching, setIsSearching] = useState(true);
-  const [results, setResults] = useState<FindEmergencyServicesOutput | null>(
-    null
-  );
+  const [results, setResults] = useState<FindEmergencyServicesOutput | null>(null);
+  const [suggestion, setSuggestion] = useState<FirstAidSuggestion | null>(null);
 
   useEffect(() => {
     if (location) {
       const decodedLocation = decodeURIComponent(location);
+      const decodedEmergencyType = decodeURIComponent(emergencyType);
+      
       const handleSearch = async () => {
         setIsSearching(true);
         setResults(null);
+        setSuggestion(null);
+
         try {
-          const response = await findEmergencyServices({
+          // Kick off both AI calls in parallel
+          const servicesPromise = findEmergencyServices({
             userLocation: decodedLocation,
-            emergencyType: decodeURIComponent(emergencyType),
+            emergencyType: decodedEmergencyType,
           });
-          setResults(response);
+          const suggestionPromise = getFirstAidSuggestion({
+            emergencyType: decodedEmergencyType,
+          });
+
+          const [servicesResponse, suggestionResponse] = await Promise.all([servicesPromise, suggestionPromise]);
+          
+          setResults(servicesResponse);
+          setSuggestion(suggestionResponse);
+
         } catch (e) {
           console.error(e);
           toast({
@@ -139,14 +159,14 @@ export function EmergencyResults() {
                           location: results.recommended_hospital.location,
                           icuBeds: results.recommended_hospital.beds_available,
                           eta: results.recommended_hospital.eta,
-                          distance: 0, // not provided by new flow
-                          specialties: [] // not provided by new flow
+                          distance: 0, 
+                          specialties: [] 
                         }] : undefined}
                     />
                 </div>
             </div>
             <div className="lg:col-span-2 space-y-6">
-                {isSearching && <ResultSkeleton />}
+                {(isSearching || !results) && <ResultSkeleton />}
 
                 {results && (
                     <div className="space-y-6 animate-in fade-in-50 duration-500">
@@ -194,6 +214,19 @@ export function EmergencyResults() {
                                 </p>
                             </CardContent>
                         </Card>
+                        {suggestion && (
+                          <Card className="bg-green-50 border-green-200">
+                              <CardHeader>
+                                  <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
+                                    <HeartPulse className="h-5 w-5 text-green-600" />
+                                    First-Aid Suggestion
+                                  </CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <p className="text-sm text-green-900">{suggestion.suggestion}</p>
+                              </CardContent>
+                          </Card>
+                        )}
                          <Card className="bg-accent/10 border-accent/30">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-3 text-accent-foreground/80 text-base font-semibold">
