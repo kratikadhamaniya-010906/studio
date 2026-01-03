@@ -67,9 +67,9 @@ async function callGeminiWithRetry(fn: () => Promise<any>, retries = 3, delay = 
   try {
     return await fn();
   } catch (error: any) {
-    // Check if the error message contains '429' for rate limit.
-    // This is a bit brittle, a better approach would be to check a status code if available.
-    if (error.message && error.message.includes('429') && retries > 0) {
+    // Check if the error message contains '429' OR if the error object has a 429 status.
+    // This is more robust.
+    if ((error.message?.includes('429') || error.status === 429) && retries > 0) {
       console.log(`Rate limit hit. Retrying in ${delay}ms... (${retries} retries left)`);
       await new Promise(resolve => setTimeout(resolve, delay));
       return callGeminiWithRetry(fn, retries - 1, delay * 2); // Exponential backoff
