@@ -3,75 +3,50 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useToast } from '@/hooks/use-toast';
-import { getFirstAidSuggestion } from '@/ai/flows/get-first-aid-suggestion';
-import { Brain, Flame, Heart, Skull, Droplet, Bot } from 'lucide-react';
+import { Brain, Flame, Heart, Skull, Droplet, Bot, Baby } from 'lucide-react';
 import { BottomNav } from '@/components/sercs/bottom-nav';
 import { cn } from '@/lib/utils';
 
 const emergencyTypes = [
-    { id: 'Accident', label: '🚑 Accident', icon: Droplet },
-    { id: 'Cardiac', label: '❤️ Cardiac', icon: Heart },
-    { id: 'Burn', label: '🔥 Burn', icon: Flame },
-    { id: 'Stroke', label: '🧠 Stroke', icon: Brain },
+    { id: 'Accident', label: '🚑 Accident', icon: Droplet, tip: "Apply firm, direct pressure to any bleeding wounds using a clean cloth. Do not remove any impaled objects." },
+    { id: 'Cardiac', label: '❤️ Cardiac', icon: Heart, tip: "Help them sit in a comfortable position, leaning back. If they have prescribed chest pain medication, help them take it." },
+    { id: 'Burn', label: '🔥 Burn', icon: Flame, tip: "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments." },
+    { id: 'Stroke', label: '🧠 Stroke', icon: Brain, tip: "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit." },
+    { id: 'Pregnancy', label: '🤰 Pregnancy', icon: Baby, tip: "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance." },
+    { id: 'Trauma', label: '💀 Trauma', icon: Skull, tip: "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine." },
 ];
 
 export default function FirstAidPage() {
-  const [emergencyType, setEmergencyType] = useState("Accident");
-  const [symptoms, setSymptoms] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState("");
-  const { toast } = useToast();
+  const [selectedEmergency, setSelectedEmergency] = useState<(typeof emergencyTypes)[0] | null>(null);
+  const [showResult, setShowResult] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSelectEmergency = (emergency: (typeof emergencyTypes)[0]) => {
+    setSelectedEmergency(emergency);
+    setShowResult(false); // Reset result when a new type is selected
+  }
+
+  const handleShowAdvice = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!emergencyType) {
-        toast({
-            title: 'Emergency Type Missing',
-            description: 'Please select an emergency type.',
-            variant: 'destructive',
-        });
-        return;
+    if (selectedEmergency) {
+      setShowResult(true);
     }
-    
-    setLoading(true);
-    setResult("");
-
-    try {
-      const emergencyDescription = `${emergencyType}${symptoms ? `: ${symptoms}` : ''}`;
-      const data = await getFirstAidSuggestion({ emergencyDescription });
-      setResult(data.suggestion);
-    } catch (err) {
-      console.error(err);
-      setResult("⚠️ Unable to fetch suggestions. The AI service may be down. Please try again later.");
-       toast({
-        title: 'Error Getting Suggestion',
-        description: 'The AI helper could not provide a suggestion at this time.',
-        variant: 'destructive',
-      });
-    }
-
-    setLoading(false);
   };
 
   return (
     <div className="pb-24">
         <header className="bg-primary text-primary-foreground py-4 px-5 text-lg font-bold text-center tracking-wide">
-            AI First-Aid Assistant
+            First-Aid Guidance
         </header>
 
         <main className="p-4">
             <p className="text-center text-muted-foreground text-sm mb-4">
-                Get instant, safe guidance before medical help arrives. This is not a substitute for professional medical advice.
+                Select an emergency to get an instant first-aid tip. This is not a substitute for professional medical advice.
             </p>
 
             <Card className="shadow-lg">
                 <CardContent className="p-6">
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleShowAdvice} className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-2">
                                 Emergency Type
@@ -81,9 +56,9 @@ export default function FirstAidPage() {
                                     <button
                                     type="button"
                                     key={btn.id}
-                                    onClick={() => setEmergencyType(btn.id)}
-                                    className={cn(`py-3 rounded-xl border shadow-sm transition font-semibold`, 
-                                        emergencyType === btn.id
+                                    onClick={() => handleSelectEmergency(btn)}
+                                    className={cn(`py-3 rounded-xl border shadow-sm transition font-semibold flex items-center justify-center gap-2`, 
+                                        selectedEmergency?.id === btn.id
                                         ? "bg-primary text-primary-foreground border-primary"
                                         : "bg-background hover:bg-accent"
                                     )}
@@ -94,35 +69,23 @@ export default function FirstAidPage() {
                             </div>
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-medium text-foreground mb-1">
-                                Describe Symptoms (optional)
-                            </label>
-                            <Textarea
-                                rows={3}
-                                placeholder="Example: Unconscious, bleeding from the arm, difficulty breathing..."
-                                value={symptoms}
-                                onChange={(e) => setSymptoms(e.target.value)}
-                            />
-                        </div>
-
                         <Button
                             type="submit"
-                            disabled={loading || !emergencyType}
+                            disabled={!selectedEmergency}
                             className="w-full h-12 text-base font-bold"
                         >
-                            {loading ? "Getting Advice..." : "Get First-Aid Advice"}
+                           Show First-Aid Advice
                         </Button>
                     </form>
 
-                    {result && (
+                    {showResult && selectedEmergency && (
                         <Alert className="mt-6 bg-green-50 border-green-200 text-green-900">
                            <Bot className="h-5 w-5 text-green-600" />
                             <AlertTitle className="font-bold text-green-800">
-                                AI First-Aid Guidance
+                                First-Aid Guidance for {selectedEmergency.id}
                             </AlertTitle>
                             <AlertDescription className="whitespace-pre-line font-medium">
-                                {result}
+                                {selectedEmergency.tip}
                             </AlertDescription>
                         </Alert>
                     )}

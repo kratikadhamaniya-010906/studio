@@ -3,4 +3,3 @@ config();
 
 import '@/ai/flows/automate-hospital-selection.ts';
 import '@/ai/flows/find-emergency-services.ts';
-import '@/ai/flows/get-first-aid-suggestion.ts';

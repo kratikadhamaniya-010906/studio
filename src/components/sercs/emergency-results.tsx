@@ -24,12 +24,19 @@ import {
   FindEmergencyServicesOutput,
   findEmergencyServices,
 } from '@/ai/flows/find-emergency-services';
-import {
-  FirstAidSuggestion,
-  getFirstAidSuggestion,
-} from '@/ai/flows/get-first-aid-suggestion';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
+
+const firstAidTips: { [key: string]: string } = {
+    'Accident': "Apply firm, direct pressure to any bleeding wounds using a clean cloth. Do not remove any impaled objects.",
+    'Cardiac': "Help them sit in a comfortable position, leaning back. If they have prescribed chest pain medication, help them take it.",
+    'Burn': "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments.",
+    'Stroke': "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit.",
+    'Pregnancy': "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance.",
+    'Trauma': "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine.",
+    'SOS': "If safe, check if the person is responsive and breathing. Clear their airway if necessary by tilting their head back gently."
+};
+
 
 function ResultSkeleton() {
   return (
@@ -75,10 +82,9 @@ export function EmergencyResults() {
   const [results, setResults] = useState<FindEmergencyServicesOutput | null>(
     null
   );
-  const [suggestion, setSuggestion] = useState<FirstAidSuggestion | null>(
-    null
-  );
-  const [isSuggestionLoading, setIsSuggestionLoading] = useState(true);
+  
+  const suggestion = firstAidTips[emergencyType] || "Keep the person calm and comfortable while waiting for help.";
+
 
   useEffect(() => {
     if (location && emergencyType) {
@@ -100,7 +106,7 @@ export function EmergencyResults() {
           toast({
             title: 'Error Finding Help',
             description:
-              'There was a problem contacting the emergency services AI. Please try again.',
+              'There was a problem contacting the emergency dispatch system. Please try again.',
             variant: 'destructive',
           });
         } finally {
@@ -108,23 +114,7 @@ export function EmergencyResults() {
         }
       };
 
-      const handleSuggestion = async () => {
-        setIsSuggestionLoading(true);
-        setSuggestion(null);
-        try {
-          const suggestionResponse = await getFirstAidSuggestion({
-            emergencyDescription: decodedEmergencyType,
-          });
-          setSuggestion(suggestionResponse);
-        } catch (e) {
-          console.error('Could not get first aid suggestion', e);
-        } finally {
-          setIsSuggestionLoading(false);
-        }
-      };
-
       handleSearch();
-      handleSuggestion();
     }
   }, [location, emergencyType, toast]);
 
@@ -168,35 +158,21 @@ export function EmergencyResults() {
                 </CardContent>
               </Card>
 
-              {isSuggestionLoading ? (
-                <Card className="bg-green-50 border-green-200">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
-                      <HeartPulse className="h-5 w-5 text-green-600" />
-                      First-Aid Suggestion
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-3/4" />
-                  </CardContent>
-                </Card>
-              ) : (
-                suggestion && (
-                  <Card className="bg-green-50 border-green-200">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
-                        <HeartPulse className="h-5 w-5 text-green-600" />
-                        First-Aid Suggestion
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-green-900">
-                        {suggestion.suggestion}
-                      </p>
-                    </CardContent>
-                  </Card>
-                )
-              )}
+              
+              <Card className="bg-green-50 border-green-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
+                    <HeartPulse className="h-5 w-5 text-green-600" />
+                    First-Aid Suggestion
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-green-900">
+                    {suggestion}
+                  </p>
+                </CardContent>
+              </Card>
+              
 
               <Card>
                 <CardHeader>
