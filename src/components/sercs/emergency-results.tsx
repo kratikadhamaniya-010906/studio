@@ -79,32 +79,23 @@ export function EmergencyResults() {
   const [isSearching, setIsSearching] = useState(true);
   const [results, setResults] = useState<FindEmergencyServicesOutput | null>(null);
   const [suggestion, setSuggestion] = useState<FirstAidSuggestion | null>(null);
+  const [isSuggestionLoading, setIsSuggestionLoading] = useState(true);
 
   useEffect(() => {
-    if (location) {
+    if (location && emergencyType) {
       const decodedLocation = decodeURIComponent(location);
       const decodedEmergencyType = decodeURIComponent(emergencyType);
       
       const handleSearch = async () => {
         setIsSearching(true);
         setResults(null);
-        setSuggestion(null);
-
+        
         try {
-          // Kick off both AI calls in parallel
-          const servicesPromise = findEmergencyServices({
+          const servicesResponse = await findEmergencyServices({
             userLocation: decodedLocation,
             emergencyType: decodedEmergencyType,
           });
-          const suggestionPromise = getFirstAidSuggestion({
-            emergencyDescription: decodedEmergencyType,
-          });
-
-          const [servicesResponse, suggestionResponse] = await Promise.all([servicesPromise, suggestionPromise]);
-          
           setResults(servicesResponse);
-          setSuggestion(suggestionResponse);
-
         } catch (e) {
           console.error(e);
           toast({
@@ -117,7 +108,25 @@ export function EmergencyResults() {
           setIsSearching(false);
         }
       };
+
+      const handleSuggestion = async () => {
+        setIsSuggestionLoading(true);
+        setSuggestion(null);
+        try {
+            const suggestionResponse = await getFirstAidSuggestion({
+                emergencyDescription: decodedEmergencyType,
+            });
+            setSuggestion(suggestionResponse);
+        } catch (e) {
+            console.error('Could not get first aid suggestion', e);
+            // Don't show a toast for this, as it's a secondary failure.
+        } finally {
+            setIsSuggestionLoading(false);
+        }
+      };
+
       handleSearch();
+      handleSuggestion();
     }
   }, [location, emergencyType, toast]);
 
@@ -215,7 +224,20 @@ export function EmergencyResults() {
                                 </p>
                             </CardContent>
                         </Card>
-                        {suggestion && (
+
+                        {isSuggestionLoading ? (
+                            <Card className="bg-green-50 border-green-200">
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
+                                        <HeartPulse className="h-5 w-5 text-green-600" />
+                                        First-Aid Suggestion
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <Skeleton className="h-4 w-3/4" />
+                                </CardContent>
+                            </Card>
+                        ) : suggestion && (
                           <Card className="bg-green-50 border-green-200">
                               <CardHeader>
                                   <CardTitle className="flex items-center gap-3 text-green-800 text-base font-semibold">
@@ -228,6 +250,7 @@ export function EmergencyResults() {
                               </CardContent>
                           </Card>
                         )}
+
                          <Card className="bg-accent/10 border-accent/30">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-3 text-accent-foreground/80 text-base font-semibold">
