@@ -157,7 +157,7 @@ export default function WelcomePage() {
         <div className="flex flex-col items-center">
             <button 
                 onClick={handleSos}
-                className="sos-pulse relative flex items-center justify-center w-52 h-52 rounded-full bg-primary text-white shadow-glow"
+                className="sos-pulse-red relative flex items-center justify-center w-52 h-52 rounded-full bg-red-600 text-white shadow-glow-red"
             >
                 <span className="text-5xl font-black">SOS</span>
             </button>
