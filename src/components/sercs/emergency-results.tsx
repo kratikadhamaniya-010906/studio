@@ -96,7 +96,7 @@ export function EmergencyResults() {
             emergencyType: decodedEmergencyType,
           });
           const suggestionPromise = getFirstAidSuggestion({
-            emergencyType: decodedEmergencyType,
+            emergencyDescription: decodedEmergencyType,
           });
 
           const [servicesResponse, suggestionResponse] = await Promise.all([servicesPromise, suggestionPromise]);

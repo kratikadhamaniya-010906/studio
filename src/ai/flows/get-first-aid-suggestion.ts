@@ -11,7 +11,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const FirstAidSuggestionInputSchema = z.object({
-  emergencyType: z.string().describe('The type of emergency (e.g., Cardiac, Stroke, Burn).'),
+  emergencyDescription: z.string().describe('A description of the emergency (e.g., "deep cut on arm", "allergic reaction to peanuts", "person is unconscious and not breathing").'),
 });
 export type FirstAidSuggestionInput = z.infer<typeof FirstAidSuggestionInputSchema>;
 
@@ -30,11 +30,12 @@ const prompt = ai.definePrompt({
   output: { schema: FirstAidSuggestionSchema },
   prompt: `You are an expert paramedic providing immediate, simple, and actionable first-aid advice for a layperson.
   
-The user is facing a '{{{emergencyType}}}' emergency. 
+The user is facing the following emergency: '{{{emergencyDescription}}}' 
 
-Provide one clear, concise, and crucial instruction that a person can perform while waiting for an ambulance. The advice should be easy to understand and safe for a non-medical person to perform. Frame it as a direct instruction. Do not include warnings or disclaimers.
+Provide one clear, concise, and crucial instruction that a person can perform while waiting for an ambulance. The advice should be easy to understand and safe for a non-medical person to perform. Frame it as a direct instruction. Do not include warnings or disclaimers. Your response should be a single, direct action.
 
 Example for "Bleeding": "Apply firm, direct pressure to the wound using a clean cloth or bandage."
+Example for "Choking": "Perform five back blows between the person's shoulder blades with the heel of your hand."
 `,
 });
 

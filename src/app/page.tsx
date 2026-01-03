@@ -10,6 +10,7 @@ import { AlertCircle, ArrowRight, LocateIcon, HeartPulse, Car, Brain, Phone, Bab
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
+import { FirstAidHelper } from '@/components/sercs/first-aid-helper';
 
 const emergencyTypes = [
   { id: 'Cardiac', label: 'Cardiac Event', icon: HeartPulse },
@@ -45,7 +46,7 @@ export default function WelcomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
+    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 space-y-8">
        <div className="absolute top-4 right-4 z-20 space-x-2">
         <Button asChild variant="outline">
               <a href="tel:112">
@@ -131,6 +132,7 @@ export default function WelcomePage() {
           </CardFooter>
         </form>
       </Card>
+      <FirstAidHelper />
     </main>
   );
 }
