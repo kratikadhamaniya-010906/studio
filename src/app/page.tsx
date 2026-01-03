@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Droplet, Flame, Brain, Home, Map, History, User, Baby, Skull } from 'lucide-react';
+import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/sercs/bottom-nav';
@@ -59,7 +59,15 @@ export default function WelcomePage() {
   const debouncedLocation = useDebounce(location, 500); // 500ms debounce delay
 
   const handleFindHelp = async () => {
-    if (!selectedEmergency || !debouncedLocation || !firestore) return;
+    if (!selectedEmergency || !debouncedLocation || !firestore) {
+      if (!selectedEmergency) {
+        toast({ title: "Select Emergency", description: "Please select an emergency type first.", variant: "destructive" });
+      }
+      if (!debouncedLocation) {
+        toast({ title: "Location Missing", description: "Please enter your location.", variant: "destructive" });
+      }
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -96,47 +104,97 @@ export default function WelcomePage() {
     }
   };
 
-  return (
-    <div className="pb-20">
-      <Header />
-      <main className="p-4">
-        <Card className="mb-4 p-4 shadow-lg">
-           <h2 className="text-base font-bold my-1.5 mb-3">Your Location</h2>
-           <Input 
-             type="text"
-             placeholder="E.g., 'Connaught Place, New Delhi'"
-             value={location}
-             onChange={(e) => setLocation(e.target.value)}
-             className="h-12 text-base"
-           />
-        </Card>
-        
-        <Card className="mb-4 p-4 shadow-lg">
-          <h2 className="text-base font-bold my-1.5 mb-3">Select Emergency Type</h2>
-          <div className="grid grid-cols-2 gap-2.5">
-            {emergencyTypes.map(({ id, label }) => (
-              <button
-                key={id}
-                onClick={() => setSelectedEmergency(id)}
-                className={cn(
-                  "bg-accent rounded-xl p-4 text-center text-sm font-semibold transition-transform duration-150 active:scale-95",
-                  selectedEmergency === id && "ring-2 ring-primary"
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </Card>
+  const handleSos = () => {
+     if (!location) {
+        toast({ title: "Location Missing", description: "Please enter your location before sending an SOS.", variant: "destructive" });
+        return;
+      }
+      setSelectedEmergency('SOS');
+      handleFindHelp();
+  }
+  
+  const handleUseCurrentLocation = () => {
+    navigator.geolocation.getCurrentPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        // In a real app, you would use a geocoding service to convert coords to an address.
+        // For this demo, we'll just set the input to the coordinates.
+        setLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+        toast({
+            title: "Location Fetched",
+            description: "Your current location has been set."
+        });
+    }, (error) => {
+        console.error("Geolocation error:", error);
+        toast({
+            title: "Location Error",
+            description: "Could not get your location. Please enable location services or enter it manually.",
+            variant: "destructive"
+        });
+    });
+  };
 
-        <Button 
-            className="w-full mt-2.5 h-12 font-bold"
-            onClick={handleFindHelp}
-            disabled={!selectedEmergency || !debouncedLocation || isSubmitting}
-           >
-            {isSubmitting ? 'Finding Help...' : 'Find Help Now'}
-        </Button>
-      </main>
+  return (
+    <div className="pb-24">
+      <Header />
+      <main className="flex-1 flex flex-col items-center w-full max-w-md mx-auto px-4 pb-24 pt-4 space-y-8">
+        {/* Location */}
+        <div className="w-full bg-card rounded-xl shadow p-4 space-y-2">
+            <h3 className="text-sm font-bold text-card-foreground">Your Location</h3>
+            <Input 
+                type="text"
+                placeholder="E.g., Connaught Place, New Delhi"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full rounded-lg border-input shadow-sm"
+            />
+            <Button variant="link" size="sm" className="text-primary font-semibold flex items-center gap-1 px-0" onClick={handleUseCurrentLocation}>
+                <LocateFixed className="w-4 h-4" />
+                Use Current Location
+            </Button>
+        </div>
+    
+        {/* SOS */}
+        <div className="flex flex-col items-center">
+            <button 
+                onClick={handleSos}
+                className="sos-pulse relative flex items-center justify-center w-52 h-52 rounded-full bg-primary text-white shadow-glow"
+            >
+                <span className="text-5xl font-black">SOS</span>
+            </button>
+            <p className="text-xs text-muted-foreground mt-3 text-center max-w-xs">
+                Press to instantly alert emergency services with your location.
+            </p>
+        </div>
+    
+        {/* Emergency Type */}
+        <div className="w-full space-y-3">
+            <h3 className="text-lg font-bold">Or, Select Emergency Type</h3>
+    
+            <div className="grid grid-cols-2 gap-3">
+                {emergencyTypes.map(({ id, label }) => (
+                     <button
+                        key={id}
+                        onClick={() => setSelectedEmergency(id)}
+                        className={cn(
+                        "p-4 bg-card rounded-xl shadow flex items-center gap-2 font-semibold transition-colors duration-150",
+                        selectedEmergency === id ? "ring-2 ring-primary text-primary" : "text-card-foreground"
+                        )}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </div>
+    
+            <Button 
+                className="w-full mt-4 py-3 h-auto text-base font-bold shadow"
+                onClick={handleFindHelp}
+                disabled={!selectedEmergency || !debouncedLocation || isSubmitting}
+            >
+                {isSubmitting ? 'Finding Help...' : 'Find Help Now'}
+            </Button>
+        </div>
+    
+    </main>
       <BottomNav />
     </div>
   );
