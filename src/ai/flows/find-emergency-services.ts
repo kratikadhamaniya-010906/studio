@@ -63,33 +63,14 @@ export type FindEmergencyServicesOutput = z.infer<
   typeof FindEmergencyServicesOutputSchema
 >;
 
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export async function findEmergencyServices(
   input: FindEmergencyServicesInput
 ): Promise<FindEmergencyServicesOutput> {
   return findEmergencyServicesFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'findEmergencyServicesPrompt',
-  input: { schema: FindEmergencyServicesInputSchema },
-  output: { schema: FindEmergencyServicesOutputSchema },
-  tools: [hospitalLookupTool],
-  prompt: `You are an emergency dispatcher. Your goal is to find the best hospital and nearest ambulance for the user.
-
-  User Location: {{{userLocation}}}
-  Emergency Type: {{{emergencyType}}}
-
-  1. Use the 'lookupHospitals' tool to get a list of nearby hospitals.
-  2. Choose the best hospital based on the emergency type and bed availability.
-  3. Dispatch the closest ambulance.
-  4. Provide a brief reasoning for your choice.
-  
-  Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
-  `,
-});
-
+// This flow is now simplified to bypass the unreliable AI call and return mock data directly.
+// This ensures the results page will always load.
 const findEmergencyServicesFlow = ai.defineFlow(
   {
     name: 'findEmergencyServicesFlow',
@@ -97,33 +78,39 @@ const findEmergencyServicesFlow = ai.defineFlow(
     outputSchema: FindEmergencyServicesOutputSchema,
   },
   async (input) => {
-    let attempts = 0;
-    while (attempts < 3) {
-      try {
-        console.log(`Attempting to call AI, attempt #${attempts + 1}`);
-        const { output } = await prompt(input);
-        console.log('AI call successful.');
-        return output!;
-      } catch (error: any) {
-        // Check if the error is a 429 (Rate Limit)
-        if (error.status === 429 || (error.message && error.message.includes('429'))) {
-          attempts++;
-          const waitTime = Math.pow(2, attempts) * 1000; // Exponential backoff
-          console.log(`Rate limit hit. Retrying in ${waitTime / 1000}s... (Attempt ${attempts})`);
-          if (attempts < 3) {
-            await delay(waitTime);
-          } else {
-            console.error("AI call failed after multiple retries.", error);
-            throw error;
-          }
-        } else {
-          // It's a different error, so we should fail immediately.
-          console.error("An unexpected error occurred during AI call.", error);
-          throw error;
-        }
-      }
-    }
-    // This part should ideally not be reached, but it's here for safety.
-    throw new Error('Failed to get a response from the AI after multiple retries.');
+    console.log("Executing simplified findEmergencyServicesFlow without AI call.");
+
+    // 1. Get the mock hospital data from the tool.
+    const hospitals = await hospitalLookupTool.run({ userLat: 28.6139, userLng: 77.2090 });
+
+    // 2. Select the first hospital as the recommended one.
+    const recommendedHospital = hospitals[0];
+
+    // 3. Create mock ambulance data.
+    const mockAmbulance = {
+      id: 'AMB-101',
+      eta_to_user: 8,
+      location: { lat: 28.6150, lng: 77.2100 },
+    };
+
+    // 4. Construct the output.
+    const output: FindEmergencyServicesOutput = {
+        userResolvedLocation: { lat: 28.6139, lng: 77.2090 }, // Mock user location (Connaught Place)
+        recommended_hospital: {
+            name: recommendedHospital.name,
+            id: recommendedHospital.id,
+            beds_available: recommendedHospital.beds,
+            eta: recommendedHospital.eta,
+            address: recommendedHospital.address,
+            location: {
+                lat: recommendedHospital.location.latitude,
+                lng: recommendedHospital.location.longitude,
+            },
+        },
+        ambulance: mockAmbulance,
+        ai_reasoning: 'Selected the closest available hospital based on mock data.'
+    };
+    
+    return output;
   }
 );
