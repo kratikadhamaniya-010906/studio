@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Header } from '@/components/sercs/header';
-import { IncidentsList } from '@/components/sercs/incidents-list';
-import { MapView } from '@/components/sercs/map-view';
+import { Header } from '@/components/header';
+import { IncidentsList } from '@/components/incidents-list';
+import { MapView } from '@/components/map-view';
 import { Incident } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { IncidentDetails } from './incident-details';

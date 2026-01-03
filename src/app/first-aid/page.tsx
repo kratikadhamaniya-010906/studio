@@ -4,34 +4,25 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Brain, Flame, Heart, Skull, Droplet, Bot, Baby } from 'lucide-react';
-import { BottomNav } from '@/components/sercs/bottom-nav';
+import { Bot, Flame } from 'lucide-react';
+import { BottomNav } from '@/components/bottom-nav';
 import { cn } from '@/lib/utils';
 
 const emergencyTypes = [
-    { id: 'Accident', label: '🚑 Accident', icon: Droplet, tip: "Apply firm, direct pressure to any bleeding wounds using a clean cloth. Do not remove any impaled objects." },
-    { id: 'Cardiac', label: '❤️ Cardiac', icon: Heart, tip: "Help them sit in a comfortable position, leaning back. If they have prescribed chest pain medication, help them take it." },
-    { id: 'Burn', label: '🔥 Burn', icon: Flame, tip: "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments." },
-    { id: 'Stroke', label: '🧠 Stroke', icon: Brain, tip: "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit." },
-    { id: 'Pregnancy', label: '🤰 Pregnancy', icon: Baby, tip: "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance." },
-    { id: 'Trauma', label: '💀 Trauma', icon: Skull, tip: "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine." },
+    { id: 'Accident', label: '🚑 Accident', tip: "Apply firm, direct pressure to any bleeding wounds using a clean cloth. Do not remove any impaled objects." },
+    { id: 'Cardiac', label: '❤️ Cardiac', tip: "Help them sit in a comfortable position, leaning back. If they have prescribed chest pain medication, help them take it." },
+    { id: 'Burn', label: '🔥 Burn', tip: "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments." },
+    { id: 'Stroke', label: '🧠 Stroke', tip: "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit." },
+    { id: 'Pregnancy', label: '🤰 Pregnancy', tip: "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance." },
+    { id: 'Trauma', label: '💀 Trauma', tip: "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine." },
 ];
 
 export default function FirstAidPage() {
   const [selectedEmergency, setSelectedEmergency] = useState<(typeof emergencyTypes)[0] | null>(null);
-  const [showResult, setShowResult] = useState(false);
 
   const handleSelectEmergency = (emergency: (typeof emergencyTypes)[0]) => {
     setSelectedEmergency(emergency);
-    setShowResult(false); // Reset result when a new type is selected
   }
-
-  const handleShowAdvice = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (selectedEmergency) {
-      setShowResult(true);
-    }
-  };
 
   return (
     <div className="pb-24">
@@ -46,7 +37,7 @@ export default function FirstAidPage() {
 
             <Card className="shadow-lg">
                 <CardContent className="p-6">
-                    <form onSubmit={handleShowAdvice} className="space-y-4">
+                    <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-2">
                                 Emergency Type
@@ -69,17 +60,10 @@ export default function FirstAidPage() {
                             </div>
                         </div>
 
-                        <Button
-                            type="submit"
-                            disabled={!selectedEmergency}
-                            className="w-full h-12 text-base font-bold"
-                        >
-                           Show First-Aid Advice
-                        </Button>
-                    </form>
+                    </div>
 
-                    {showResult && selectedEmergency && (
-                        <Alert className="mt-6 bg-green-50 border-green-200 text-green-900">
+                    {selectedEmergency && (
+                        <Alert className="mt-6 bg-green-50 border-green-200 text-green-900 animate-in fade-in-50">
                            <Bot className="h-5 w-5 text-green-600" />
                             <AlertTitle className="font-bold text-green-800">
                                 First-Aid Guidance for {selectedEmergency.id}

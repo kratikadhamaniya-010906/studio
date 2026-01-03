@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { BottomNav } from '@/components/sercs/bottom-nav';
+import { BottomNav } from '@/components/bottom-nav';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, doc, setDoc, DocumentReference } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';

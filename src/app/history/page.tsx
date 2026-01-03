@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ServerCrash } from 'lucide-react';
-import { BottomNav } from '@/components/sercs/bottom-nav';
+import { BottomNav } from '@/components/bottom-nav';
 import { formatDistanceToNow } from 'date-fns';
 
 type Incident = {

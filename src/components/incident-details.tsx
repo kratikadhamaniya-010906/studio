@@ -16,7 +16,7 @@ import {
   MapPin,
   Bed,
 } from 'lucide-react';
-import { Skeleton } from '../ui/skeleton';
+import { Skeleton } from './ui/skeleton';
 
 interface IncidentDetailsProps {
   incident: Incident;
