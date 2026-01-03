@@ -26,6 +26,7 @@ import { FindEmergencyServicesOutput, findEmergencyServices } from '@/ai/flows/f
 import { FirstAidSuggestion, getFirstAidSuggestion } from '@/ai/flows/get-first-aid-suggestion';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
+import { FirstAidHelper } from './first-aid-helper';
 
 function ResultSkeleton() {
   return (
@@ -238,6 +239,7 @@ export function EmergencyResults() {
                                <p className="text-sm italic text-accent-foreground/90">"{results.ai_reasoning}"</p>
                             </CardContent>
                         </Card>
+                        <FirstAidHelper />
                     </div>
                 )}
                  <div className="text-center pt-4">
