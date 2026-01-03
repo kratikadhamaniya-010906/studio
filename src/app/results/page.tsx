@@ -2,7 +2,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { EmergencyResults } from '@/components/sercs/emergency-results';
+import { EmergencyResults } from '@/components/emergency-results';
 
 export default function ResultsPage() {
   return (
