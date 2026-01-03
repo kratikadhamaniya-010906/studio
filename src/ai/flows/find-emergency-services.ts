@@ -63,20 +63,7 @@ export type FindEmergencyServicesOutput = z.infer<
   typeof FindEmergencyServicesOutputSchema
 >;
 
-async function callGeminiWithRetry(fn: () => Promise<any>, retries = 3, delay = 2000): Promise<any> {
-  try {
-    return await fn();
-  } catch (error: any) {
-    // Check if the error message contains '429' OR if the error object has a 429 status.
-    // This is more robust.
-    if ((error.message?.includes('429') || error.status === 429) && retries > 0) {
-      console.log(`Rate limit hit. Retrying in ${delay}ms... (${retries} retries left)`);
-      await new Promise(resolve => setTimeout(resolve, delay));
-      return callGeminiWithRetry(fn, retries - 1, delay * 2); // Exponential backoff
-    }
-    throw error;
-  }
-}
+const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function findEmergencyServices(
   input: FindEmergencyServicesInput
@@ -110,7 +97,33 @@ const findEmergencyServicesFlow = ai.defineFlow(
     outputSchema: FindEmergencyServicesOutputSchema,
   },
   async (input) => {
-     const { output } = await callGeminiWithRetry(() => prompt(input));
-     return output!;
+    let attempts = 0;
+    while (attempts < 3) {
+      try {
+        console.log(`Attempting to call AI, attempt #${attempts + 1}`);
+        const { output } = await prompt(input);
+        console.log('AI call successful.');
+        return output!;
+      } catch (error: any) {
+        // Check if the error is a 429 (Rate Limit)
+        if (error.status === 429 || (error.message && error.message.includes('429'))) {
+          attempts++;
+          const waitTime = Math.pow(2, attempts) * 1000; // Exponential backoff
+          console.log(`Rate limit hit. Retrying in ${waitTime / 1000}s... (Attempt ${attempts})`);
+          if (attempts < 3) {
+            await delay(waitTime);
+          } else {
+            console.error("AI call failed after multiple retries.", error);
+            throw error;
+          }
+        } else {
+          // It's a different error, so we should fail immediately.
+          console.error("An unexpected error occurred during AI call.", error);
+          throw error;
+        }
+      }
+    }
+    // This part should ideally not be reached, but it's here for safety.
+    throw new Error('Failed to get a response from the AI after multiple retries.');
   }
 );

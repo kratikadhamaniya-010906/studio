@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,24 @@ const Header = () => (
   </header>
 );
 
+// A simple debounce hook
+function useDebounce(value: string, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
+
 export default function WelcomePage() {
   const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
   const [location, setLocation] = useState('');
@@ -38,15 +56,17 @@ export default function WelcomePage() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const debouncedLocation = useDebounce(location, 500); // 500ms debounce delay
+
   const handleFindHelp = async () => {
-    if (!selectedEmergency || !location || !firestore) return;
+    if (!selectedEmergency || !debouncedLocation || !firestore) return;
     setIsSubmitting(true);
 
     try {
       // Save the incident to Firestore
       const incidentData = {
         emergencyType: selectedEmergency,
-        location: location,
+        location: debouncedLocation,
         status: 'Requested',
         createdAt: serverTimestamp(),
       };
@@ -61,7 +81,7 @@ export default function WelcomePage() {
           errorEmitter.emit('permission-error', permissionError);
       });
       
-      const encodedLocation = encodeURIComponent(location);
+      const encodedLocation = encodeURIComponent(debouncedLocation);
       const encodedEmergency = encodeURIComponent(selectedEmergency);
       router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
 
@@ -112,7 +132,7 @@ export default function WelcomePage() {
         <Button 
             className="w-full mt-2.5 h-12 font-bold"
             onClick={handleFindHelp}
-            disabled={!selectedEmergency || !location || isSubmitting}
+            disabled={!selectedEmergency || !debouncedLocation || isSubmitting}
            >
             {isSubmitting ? 'Finding Help...' : 'Find Help Now'}
         </Button>
