@@ -99,7 +99,7 @@ const findEmergencyServicesFlow = ai.defineFlow(
         recommended_hospital: {
             name: recommendedHospital.name,
             id: recommendedHospital.id,
-            beds_available: recommendedHospital.beds,
+            beds_available: recommendedHospital.beds_available,
             eta: recommendedHospital.eta,
             address: recommendedHospital.address,
             location: {
