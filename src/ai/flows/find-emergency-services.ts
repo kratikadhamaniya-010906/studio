@@ -9,7 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { hospitalLookupTool } from './hospital-lookup-tool';
 
 const FindEmergencyServicesInputSchema = z.object({
@@ -87,7 +87,7 @@ Your Logic:
 4. From the list of hospitals, select the single best option based on the criteria above and its ETA.
 5. Select the 1 closest available ambulance to the user's location.
 
-Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input. Make up a plausible ambulance location nearby.
+Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
 
 Output (Strict JSON): {
   'userResolvedLocation': {'lat', 'lng'},
