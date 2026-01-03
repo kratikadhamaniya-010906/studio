@@ -74,27 +74,18 @@ const prompt = ai.definePrompt({
   input: { schema: FindEmergencyServicesInputSchema },
   output: { schema: FindEmergencyServicesOutputSchema },
   tools: [hospitalLookupTool],
-  prompt: `You are the SERCS Emergency Dispatcher AI. Your goal is to minimize 'Search Time Latency'.
+  prompt: `You are an emergency dispatcher. Your goal is to find the best hospital and nearest ambulance for the user.
 
-Inputs:
-1. User Location: {{{userLocation}}}
-2. Emergency Type: {{{emergencyType}}}
+  User Location: {{{userLocation}}}
+  Emergency Type: {{{emergencyType}}}
 
-Your Logic:
-1. Resolve the User's text location to precise latitude and longitude coordinates. This is a critical first step.
-2. Use the 'lookupHospitals' tool, providing the user's coordinates, to get a list of nearby hospitals with their real-time bed availability, specialty, and location.
-3. If the emergency is 'Cardiac' or 'Accident' or 'Trauma', prioritize hospitals with a matching specialty and available ICU/Trauma beds, even if they are slightly further away. For other emergencies, prioritize the closest hospital with any available bed.
-4. From the list of hospitals, select the single best option based on the criteria above and its ETA.
-5. Select the 1 closest available ambulance to the user's location.
-
-Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
-
-Output (Strict JSON): {
-  'userResolvedLocation': {'lat', 'lng'},
-  'recommended_hospital': {'name', 'id', 'beds_available', 'eta', 'address', 'location'},
-  'ambulance': {'id', 'eta_to_user', 'location'},
-  'ai_reasoning': 'Short explanation of why this hospital was chosen over others.'
-}`,
+  1. Use the 'lookupHospitals' tool to get a list of nearby hospitals.
+  2. Choose the best hospital based on the emergency type and bed availability.
+  3. Dispatch the closest ambulance.
+  4. Provide a brief reasoning for your choice.
+  
+  Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
+  `,
 });
 
 const findEmergencyServicesFlow = ai.defineFlow(
