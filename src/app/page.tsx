@@ -1,136 +1,111 @@
-
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { AlertCircle, ArrowRight, LocateIcon, HeartPulse, Car, Brain, Phone, Baby, Flame } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Heart, Droplet, Flame, Brain, Home, Map, History, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Label } from '@/components/ui/label';
 
 const emergencyTypes = [
-  { id: 'Cardiac', label: 'Cardiac Event', icon: HeartPulse },
-  { id: 'Accident', label: 'Road Accident', icon: Car },
-  { id: 'Stroke', label: 'Stroke', icon: Brain },
-  { id: 'Pregnancy', label: 'Pregnancy', icon: Baby },
-  { id: 'Burn', label: 'Burn Injury', icon: Flame },
-  { id: 'General', label: 'Other', icon: AlertCircle },
+  { id: 'Accident', label: '🚑 Accident', icon: Droplet },
+  { id: 'Cardiac', label: '❤️ Heart Attack', icon: Heart },
+  { id: 'Burn', label: '🔥 Burn Injury', icon: Flame },
+  { id: 'Stroke', label: '🧠 Stroke', icon: Brain },
 ];
+
+const Header = () => (
+  <header className="bg-primary text-primary-foreground py-4 px-5 text-lg font-bold text-center tracking-wide">
+    SERCS — Smart Emergency Response
+  </header>
+);
+
+const BottomNav = () => (
+  <div className="fixed bottom-0 left-0 right-0 bg-card border-t flex justify-around py-2.5">
+    <div className="text-center text-primary font-bold text-sm">
+      <Home className="mx-auto mb-1 h-6 w-6" />
+      Home
+    </div>
+    <div className="text-center text-muted-foreground text-sm">
+      <Map className="mx-auto mb-1 h-6 w-6" />
+      Map
+    </div>
+    <div className="text-center text-muted-foreground text-sm">
+      <History className="mx-auto mb-1 h-6 w-6" />
+      History
+    </div>
+    <div className="text-center text-muted-foreground text-sm">
+      <User className="mx-auto mb-1 h-6 w-6" />
+      Profile
+    </div>
+  </div>
+);
 
 
 export default function WelcomePage() {
-  const [locationInput, setLocationInput] = useState('');
-  const [selectedEmergency, setSelectedEmergency] = useState('Cardiac');
+  const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!locationInput) {
-      toast({
-        title: 'Location Missing',
-        description: 'Please enter your location to find help.',
-        variant: 'destructive',
-      });
-      return;
-    }
+  const handleFindHelp = () => {
+    if (!selectedEmergency) return;
     setIsSubmitting(true);
-    const encodedLocation = encodeURIComponent(locationInput);
+    // For now, we'll use a default location. This can be replaced with geolocation later.
+    const encodedLocation = encodeURIComponent("Central Park, New Delhi");
     const encodedEmergency = encodeURIComponent(selectedEmergency);
     router.push(`/results?location=${encodedLocation}&emergencyType=${encodedEmergency}`);
   };
 
-  return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 space-y-8">
-       <div className="absolute top-4 right-4 z-20 space-x-2">
-        <Button asChild variant="outline">
-              <a href="tel:112">
-                <Phone className="mr-2 h-5 w-5" /> Emergency Call (112)
-              </a>
-        </Button>
-      </div>
-      <Card className="w-full max-w-lg shadow-2xl animate-in fade-in-0 zoom-in-95 duration-300">
-        <form onSubmit={handleSubmit}>
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-bold">Request Assistance</CardTitle>
-            <CardDescription className="text-lg">
-              Help is moments away.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-8 px-4 sm:px-6">
-            <div className="space-y-3">
-                <Label htmlFor="location" className="text-base font-semibold">Step 1: What is your location?</Label>
-                <div className="flex w-full items-center space-x-2">
-                <Input
-                    id="location"
-                    type="text"
-                    placeholder="E.g., 'Connaught Place, New Delhi'"
-                    value={locationInput}
-                    onChange={(e) => setLocationInput(e.target.value)}
-                    disabled={isSubmitting}
-                    aria-label="Your Location"
-                    required
-                    className="h-12 text-base"
-                />
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-12 w-12 shrink-0"
-                    disabled
-                    aria-label="Use current location"
-                >
-                    <LocateIcon className="h-6 w-6" />
-                </Button>
-                </div>
-            </div>
-            
-            <div className="space-y-4">
-                <Label className="text-base font-semibold">Step 2: What is the nature of the emergency?</Label>
-                <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                {emergencyTypes.map(({id, label, icon: Icon}) => (
-                    <button
-                        key={id}
-                        type="button"
-                        onClick={() => setSelectedEmergency(id)}
-                        disabled={isSubmitting}
-                        className={cn(
-                            "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-lg border-2 transition-all aspect-square",
-                            selectedEmergency === id
-                            ? 'border-primary bg-primary/10 text-primary shadow-md'
-                            : 'border-border hover:border-primary/50 hover:bg-accent/50'
-                        )}
-                    >
-                        <Icon className="h-8 w-8" />
-                        <span className="text-sm font-medium text-center">{label}</span>
-                    </button>
-                ))}
-                </div>
-            </div>
+  const Stat = ({ children }: { children: React.ReactNode }) => (
+    <span className="text-primary font-bold">{children}</span>
+  );
 
-          </CardContent>
-          <CardFooter className="p-4 sm:p-6">
-            <Button
-                type="submit"
-                size="lg"
-                disabled={isSubmitting || !locationInput}
-                className="w-full h-14 text-lg font-bold"
-              >
-                {isSubmitting ? (
-                  'Searching...'
-                ) : (
-                  <>
-                    Find Help Now <ArrowRight className="ml-2 h-5 w-5" />
-                  </>
+  return (
+    <div className="pb-20">
+      <Header />
+      <main className="p-4">
+        <Card className="mb-4 p-4 shadow-lg">
+          <h2 className="text-base font-bold my-1.5 mb-3">Select Emergency Type</h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            {emergencyTypes.map(({ id, label }) => (
+              <button
+                key={id}
+                onClick={() => setSelectedEmergency(id)}
+                className={cn(
+                  "bg-accent rounded-xl p-4 text-center text-sm font-semibold transition-transform duration-150 active:scale-95",
+                  selectedEmergency === id && "ring-2 ring-primary"
                 )}
-              </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </main>
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="mb-4 p-4 shadow-lg">
+           <h2 className="text-base font-bold my-1.5 mb-3">Nearest Available Hospital</h2>
+           <p className="font-bold">City Care Hospital</p>
+           <p>Beds: <Stat>6 available</Stat></p>
+           <p>ICU: <Stat>Yes</Stat></p>
+           <p>ETA: 8 minutes</p>
+           <Button 
+            className="w-full mt-2.5 h-12 font-bold"
+            onClick={handleFindHelp}
+            disabled={!selectedEmergency || isSubmitting}
+           >
+            {isSubmitting ? 'Booking...' : 'Book & Navigate'}
+           </Button>
+        </Card>
+        
+        <Button 
+            className="w-full mt-2.5 h-12 font-bold"
+            onClick={handleFindHelp}
+            disabled={!selectedEmergency || isSubmitting}
+           >
+            {isSubmitting ? 'Calling...' : 'Call Ambulance'}
+        </Button>
+      </main>
+      <BottomNav />
+    </div>
   );
 }
