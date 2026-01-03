@@ -63,6 +63,22 @@ export type FindEmergencyServicesOutput = z.infer<
   typeof FindEmergencyServicesOutputSchema
 >;
 
+async function callGeminiWithRetry(fn: () => Promise<any>, retries = 3, delay = 2000): Promise<any> {
+  try {
+    return await fn();
+  } catch (error: any) {
+    // Check if the error is a rate limit error (often indicated by a specific status or code).
+    // The exact error shape may vary, so this condition might need adjustment.
+    // For Google AI, rate limit errors might have a '429' status code if it's an HTTP error.
+    if (error.status === 429 && retries > 0) {
+      console.log(`Rate limit hit. Retrying in ${delay}ms... (${retries} retries left)`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      return callGeminiWithRetry(fn, retries - 1, delay * 2); // Exponential backoff
+    }
+    throw error;
+  }
+}
+
 export async function findEmergencyServices(
   input: FindEmergencyServicesInput
 ): Promise<FindEmergencyServicesOutput> {
@@ -95,7 +111,7 @@ const findEmergencyServicesFlow = ai.defineFlow(
     outputSchema: FindEmergencyServicesOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+     const { output } = await callGeminiWithRetry(() => prompt(input));
+     return output!;
   }
 );
