@@ -1,19 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Ambulance as AmbulanceIcon,
   Hospital as HospitalIcon,
   ArrowLeft,
-  Clock,
   Bed,
   Phone,
   Share2,
@@ -39,26 +36,28 @@ type Incident = {
   bedReserved: boolean;
 };
 
-function ResultSkeleton() {
+function StatusSkeleton() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-3/4" />
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Skeleton className="h-5 w-1/2" />
-          <Skeleton className="h-4 w-3/4" />
+        <CardContent className="p-5 flex items-start gap-4">
+          <Skeleton className="h-8 w-8 mt-1" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
         </CardContent>
       </Card>
       <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-3/4" />
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Skeleton className="h-5 w-1/2" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
+        <CardContent className="p-5 flex items-start gap-4">
+          <Skeleton className="h-8 w-8 mt-1" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -87,7 +86,7 @@ const InfoCard = ({
   </Card>
 );
 
-export function EmergencyResults() {
+export function EmergencyStatus() {
   const searchParams = useSearchParams();
   const incidentId = searchParams.get('incidentId');
   const firestore = useFirestore();
@@ -156,12 +155,12 @@ export function EmergencyResults() {
             Help is on the way
           </h1>
           <p className="text-muted-foreground mt-1">
-            Stay calm. Your request has been received.
+            Stay calm. Your request has been received and is being processed.
           </p>
         </div>
 
         <div className="space-y-4">
-          {(loading || !incident) && <ResultSkeleton />}
+          {(loading || !incident) && <StatusSkeleton />}
 
           {incident && (
             <div className="space-y-4 animate-in fade-in-50 duration-500">
@@ -173,7 +172,7 @@ export function EmergencyResults() {
               <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
                  <p className="font-bold text-base text-foreground">{incident.hospitalName}</p>
                  <p>{incident.hospitalAddress}</p>
-                 <p>ETA: <b>{incident.hospitalETA} mins</b></p>
+                 <p>ETA from your location: <b>{incident.hospitalETA} mins</b></p>
                  <div className="flex items-center gap-2 pt-1">
                     <Bed className="h-4 w-4 text-primary" />
                     <p className="font-semibold text-primary">{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>

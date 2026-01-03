@@ -106,8 +106,8 @@ export default function WelcomePage() {
           errorEmitter.emit('permission-error', permissionError);
       });
       
-      // 4. Navigate to the results page with the new incident's ID
-      router.push(`/results?incidentId=${newIncidentRef.id}`);
+      // 4. Navigate to the new status page with the new incident's ID
+      router.push(`/status?incidentId=${newIncidentRef.id}`);
 
     } catch (error) {
       console.error("Error creating incident or navigating:", error);
