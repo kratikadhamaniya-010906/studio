@@ -1,3 +1,4 @@
+
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getAuth, type Auth } from 'firebase/auth';
@@ -50,6 +51,6 @@ export {
 } from './provider';
 
 export { FirebaseClientProvider } from './client-provider';
-export { useUser } from './auth/use-user';
+
 export { useCollection } from './firestore/use-collection';
 export { useDoc } from './firestore/use-doc';
