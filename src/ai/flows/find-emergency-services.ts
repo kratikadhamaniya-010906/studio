@@ -81,13 +81,13 @@ Inputs:
 2. Emergency Type: {{{emergencyType}}}
 
 Your Logic:
-1. Resolve the User's text location to coordinates.
-2. Use the 'lookupHospitals' tool to get a list of nearby hospitals with their real-time bed availability, specialty, and location.
-3. If the emergency is 'Cardiac' or 'Accident', prioritize hospitals with available ICU/Trauma beds, even if they are slightly further away. For other emergencies, prioritize the closest hospital with any available bed.
-4. Calculate the fastest route to the selected hospital.
+1. Resolve the User's text location to precise latitude and longitude coordinates. This is a critical first step.
+2. Use the 'lookupHospitals' tool, providing the user's coordinates, to get a list of nearby hospitals with their real-time bed availability, specialty, and location.
+3. If the emergency is 'Cardiac' or 'Accident' or 'Trauma', prioritize hospitals with a matching specialty and available ICU/Trauma beds, even if they are slightly further away. For other emergencies, prioritize the closest hospital with any available bed.
+4. From the list of hospitals, select the single best option based on the criteria above and its ETA.
 5. Select the 1 closest available ambulance to the user's location.
 
-Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input.
+Provide a realistic response for an emergency in a major Indian city like Delhi based on the user's input. Make up a plausible ambulance location nearby.
 
 Output (Strict JSON): {
   'userResolvedLocation': {'lat', 'lng'},
