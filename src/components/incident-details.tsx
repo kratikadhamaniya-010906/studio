@@ -9,14 +9,17 @@ import { automateHospitalSelection } from '@/ai/flows/automate-hospital-selectio
 import {
   Activity,
   HeartPulse,
-  Thermometer,
   Wind,
   Stethoscope,
   Hospital as HospitalIcon,
   MapPin,
   Bed,
+  Ambulance,
+  Sparkles,
+  Lightbulb,
 } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 interface IncidentDetailsProps {
   incident: Incident;
@@ -41,46 +44,63 @@ const VitalSign = ({
   </div>
 );
 
+type Recommendation = {
+    hospitalName: string;
+    ambulanceId: string;
+    reasoning: string;
+    icuBedsAvailable: number;
+}
+
+
 export function IncidentDetails({ incident, onUpdate }: IncidentDetailsProps) {
-  const [isFindingHospital, setIsFindingHospital] = useState(false);
+  const [isFinding, setIsFinding] = useState(false);
+  const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
   const { toast } = useToast();
 
   const handleFindHospital = async () => {
-    setIsFindingHospital(true);
+    setIsFinding(true);
+    setRecommendation(null);
     try {
       const result = await automateHospitalSelection({
         emergencyType: incident.emergencyType,
         victimLocation: incident.victimLocation,
       });
 
-      // In a real app, you'd fetch full hospital details. Here we simulate it.
-      const newHospital = {
-        id: result.hospitalName.replace(/\s+/g, '-'),
-        name: result.hospitalName,
-        address: 'Address provided by system', // Placeholder
-        location: { lat: parseFloat(result.hospitalLocation.split(',')[0]), lng: parseFloat(result.hospitalLocation.split(',')[1]) },
-        distance: 5, // Placeholder
-        eta: 10, // Placeholder
-        specialties: [incident.emergencyType as 'Cardiac'], // Assuming specialty matches
-        icuBeds: result.icuBedsAvailable
-      };
+      setRecommendation(result);
 
-      onUpdate({ ...incident, assignedHospital: newHospital, status: 'En Route' });
-      toast({
-        title: 'Hospital Assigned',
-        description: `${result.hospitalName} has been assigned to incident ${incident.id}.`,
-      });
     } catch (e) {
       console.error(e);
       toast({
-        title: 'Error Finding Hospital',
-        description: 'Could not automate hospital selection. Please try again.',
+        title: 'Error Getting Suggestions',
+        description: 'The AI assistant could not provide recommendations. Please try again.',
         variant: 'destructive',
       });
     } finally {
-      setIsFindingHospital(false);
+      setIsFinding(false);
     }
   };
+
+  const handleAssign = () => {
+    if (!recommendation) return;
+    
+     const newHospital = {
+        id: recommendation.hospitalName.replace(/\s+/g, '-'),
+        name: recommendation.hospitalName,
+        address: 'Address provided by system', // Placeholder
+        location: { lat: 28.6, lng: 77.2 }, // Placeholder
+        distance: 5, // Placeholder
+        eta: 10, // Placeholder
+        specialties: [incident.emergencyType as 'Cardiac'], // Assuming specialty matches
+        icuBeds: recommendation.icuBedsAvailable,
+      };
+
+      onUpdate({ ...incident, assignedHospital: newHospital, ambulanceId: recommendation.ambulanceId, status: 'En Route' });
+      toast({
+        title: 'Services Assigned',
+        description: `${recommendation.hospitalName} and Ambulance ${recommendation.ambulanceId} assigned to incident ${incident.id}.`,
+      });
+      setRecommendation(null);
+  }
 
   return (
     <Card>
@@ -125,6 +145,10 @@ export function IncidentDetails({ incident, onUpdate }: IncidentDetailsProps) {
                   <MapPin className="h-4 w-4" />
                   <span>{incident.assignedHospital.address}</span>
                 </div>
+                 <div className="flex items-center gap-2 text-muted-foreground">
+                  <Ambulance className="h-4 w-4" />
+                  <span>Ambulance: <b>{incident.ambulanceId}</b></span>
+                </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Bed className="h-4 w-4" />
                   <span><b>{incident.assignedHospital.icuBeds}</b> ICU beds available</span>
@@ -133,16 +157,39 @@ export function IncidentDetails({ incident, onUpdate }: IncidentDetailsProps) {
             </div>
           ) : (
             <div>
-              <h3 className="font-semibold mb-4 text-primary">Next Steps</h3>
-              {isFindingHospital ? (
+              <h3 className="font-semibold mb-4 text-primary flex items-center gap-2">
+                <Sparkles className="h-5 w-5" />
+                Assignment
+              </h3>
+              {isFinding ? (
                  <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">AI is analyzing nearby hospitals for specialty and bed availability...</p>
+                    <p className="text-sm text-muted-foreground">AI is analyzing nearby hospitals and available ambulances...</p>
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-6 w-3/4" />
                  </div>
+              ) : recommendation ? (
+                <div className="space-y-4">
+                    <Alert>
+                        <Lightbulb className="h-4 w-4" />
+                        <AlertTitle className="font-bold">AI Recommendation</AlertTitle>
+                        <AlertDescription>
+                            <p className="mb-2">{recommendation.reasoning}</p>
+                            <ul className="list-disc pl-5 space-y-1">
+                                <li><b>Hospital:</b> {recommendation.hospitalName} ({recommendation.icuBedsAvailable} beds)</li>
+                                <li><b>Ambulance:</b> {recommendation.ambulanceId}</li>
+                            </ul>
+                        </AlertDescription>
+                    </Alert>
+                    <Button onClick={handleAssign} className="w-full" size="lg">
+                        Confirm & Assign
+                    </Button>
+                     <Button onClick={() => setRecommendation(null)} variant="outline" className="w-full">
+                        Cancel
+                    </Button>
+                </div>
               ) : (
                 <Button onClick={handleFindHospital} className="w-full" size="lg">
-                  Find Best Hospital
+                  Get AI Suggestions
                 </Button>
               )}
             </div>
