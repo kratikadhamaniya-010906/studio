@@ -129,13 +129,16 @@ export default function WelcomePage() {
       const incidentData = {
         emergencyType: emergency,
         location: helpLocation,
+        userLocationCoords: services.userResolvedLocation,
         status: 'Requested',
         createdAt: serverTimestamp(),
         ambulanceUnit: services.ambulance.id,
         ambulanceETA: services.ambulance.eta_to_user,
+        ambulanceLocation: services.ambulance.location,
         hospitalName: services.recommended_hospital.name,
         hospitalAddress: services.recommended_hospital.address,
         hospitalETA: services.recommended_hospital.eta,
+        hospitalLocation: services.recommended_hospital.location,
         icuBeds: services.recommended_hospital.beds_available,
         bedReserved: false, // Initially not reserved
         userName: userName || 'N/A',

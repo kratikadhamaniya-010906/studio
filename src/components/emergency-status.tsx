@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +16,7 @@ import {
   Bed,
   Phone,
   Share2,
+  User,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
@@ -22,16 +25,22 @@ import { useDoc, useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { MapView } from './map-view';
+import type { GeoLocation, Hospital as HospitalType, Ambulance as AmbulanceType } from '@/lib/types';
+
 
 type Incident = {
   id: string;
   emergencyType: string;
   location: string;
+  userLocationCoords: GeoLocation;
   ambulanceUnit: string;
   ambulanceETA: number;
+  ambulanceLocation: GeoLocation;
   hospitalName: string;
   hospitalAddress: string;
   hospitalETA: number;
+  hospitalLocation: GeoLocation;
   icuBeds: number;
   bedReserved: boolean;
 };
@@ -147,58 +156,96 @@ export function EmergencyStatus() {
       });
   }
 
+  const userLocation: GeolocationCoordinates | null = incident?.userLocationCoords ? {
+    latitude: incident.userLocationCoords.lat,
+    longitude: incident.userLocationCoords.lng,
+    accuracy: 100, altitude: null, altitudeAccuracy: null, heading: null, speed: null,
+  } : null;
+
+  const ambulance: AmbulanceType | undefined = incident?.ambulanceLocation ? {
+    id: incident.ambulanceUnit,
+    location: { lat: incident.ambulanceLocation.lat, lng: incident.ambulanceLocation.lng },
+    eta: incident.ambulanceETA,
+  } : undefined;
+
+  const hospital: HospitalType | undefined = incident?.hospitalLocation ? {
+    id: incident.hospitalName,
+    name: incident.hospitalName,
+    address: incident.hospitalAddress,
+    location: { lat: incident.hospitalLocation.lat, lng: incident.hospitalLocation.lng },
+    distance: 0, // Not available
+    eta: incident.hospitalETA,
+    specialties: [], // Not available
+    icuBeds: incident.icuBeds,
+  } : undefined;
+
+
   return (
-    <main className="min-h-screen bg-background text-foreground p-4 md:p-6">
-      <div className="max-w-2xl mx-auto">
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold tracking-tight">
+    <main className="min-h-screen bg-background text-foreground">
+       <div className="text-center py-6 px-4 bg-primary/10">
+          <h1 className="text-2xl font-bold tracking-tight text-primary">
             Help is on the way
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Stay calm. Your request has been received and is being processed.
+          <p className="text-muted-foreground mt-1 max-w-2xl mx-auto">
+            Stay calm. Your request for <span className="font-semibold text-primary">{incident?.location || "your location"}</span> has been received.
           </p>
         </div>
 
-        <div className="space-y-4">
-          {(loading || !incident) && <StatusSkeleton />}
+      <div className="grid lg:grid-cols-2 max-w-7xl mx-auto">
+        <div className="p-4 md:p-6 order-2 lg:order-1">
+          <div className="space-y-4">
+            {(loading || !incident) && <StatusSkeleton />}
 
-          {incident && (
-            <div className="space-y-4 animate-in fade-in-50 duration-500">
-              <InfoCard title="Ambulance Dispatched" icon={AmbulanceIcon}>
-                <p>Unit: <b>{incident.ambulanceUnit}</b></p>
-                <p>Estimated Arrival: <b>{incident.ambulanceETA} mins</b></p>
-              </InfoCard>
+            {incident && (
+              <div className="space-y-4 animate-in fade-in-50 duration-500">
+                <InfoCard title="Ambulance Dispatched" icon={AmbulanceIcon}>
+                  <p>Unit: <b>{incident.ambulanceUnit}</b></p>
+                  <p>Estimated Arrival: <b>{incident.ambulanceETA} mins</b></p>
+                </InfoCard>
 
-              <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
-                 <p className="font-bold text-base text-foreground">{incident.hospitalName}</p>
-                 <p>{incident.hospitalAddress}</p>
-                 <p>ETA from your location: <b>{incident.hospitalETA} mins</b></p>
-                 <div className="flex items-center gap-2 pt-1">
-                    <Bed className="h-4 w-4 text-primary" />
-                    <p className="font-semibold text-primary">{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>
-                 </div>
-              </InfoCard>
-               <div className="grid grid-cols-2 gap-4 pt-4">
-                  <Button variant="outline" size="lg" className="h-12" asChild>
-                    <a href="tel:102">
-                      <Phone className="mr-2 h-5 w-5" /> Call Hospital
-                    </a>
-                  </Button>
-                  <Button variant="outline" size="lg" className="h-12" onClick={handleShare}>
-                    <Share2 className="mr-2 h-5 w-5" /> Share Status
-                  </Button>
-                </div>
+                <InfoCard title="Assigned Hospital" icon={HospitalIcon}>
+                  <p className="font-bold text-base text-foreground">{incident.hospitalName}</p>
+                  <p>{incident.hospitalAddress}</p>
+                  <p>ETA from your location: <b>{incident.hospitalETA} mins</b></p>
+                  <div className="flex items-center gap-2 pt-1">
+                      <Bed className="h-4 w-4 text-primary" />
+                      <p className="font-semibold text-primary">{incident.icuBeds} ICU beds available — <b>{incident.bedReserved ? "Bed reserved" : "Not reserved"}</b></p>
+                  </div>
+                </InfoCard>
+                <div className="grid grid-cols-2 gap-4 pt-4">
+                    <Button variant="outline" size="lg" className="h-12" asChild>
+                      <a href="tel:102">
+                        <Phone className="mr-2 h-5 w-5" /> Call Hospital
+                      </a>
+                    </Button>
+                    <Button variant="outline" size="lg" className="h-12" onClick={handleShare}>
+                      <Share2 className="mr-2 h-5 w-5" /> Share Status
+                    </Button>
+                  </div>
+              </div>
+            )}
+
+            <div className="text-center pt-4">
+              <Button asChild variant="outline">
+                <Link href="/">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  New Request
+                </Link>
+              </Button>
             </div>
-          )}
-
-          <div className="text-center pt-4">
-            <Button asChild variant="outline">
-              <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                New Request
-              </Link>
-            </Button>
           </div>
+        </div>
+
+        <div className="order-1 lg:order-2 p-4 md:p-6 min-h-[400px] lg:min-h-0">
+          <Card className="h-full w-full">
+            <CardContent className="p-2 h-full">
+              <MapView 
+                userLocation={userLocation}
+                ambulance={ambulance}
+                hospitals={hospital ? [hospital] : undefined}
+              />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </main>

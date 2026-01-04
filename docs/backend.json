@@ -13,6 +13,13 @@
           "type": "string",
           "description": "The location of the incident as entered by the user."
         },
+        "userLocationCoords": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
         "status": {
           "type": "string",
           "description": "The current status of the incident response."
@@ -30,6 +37,13 @@
           "type": "number",
           "description": "Estimated time of arrival for the ambulance in minutes."
         },
+        "ambulanceLocation": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
         "hospitalName": {
           "type": "string",
           "description": "The name of the assigned hospital."
@@ -41,6 +55,13 @@
         "hospitalETA": {
           "type": "number",
           "description": "Estimated time of arrival to the hospital in minutes."
+        },
+        "hospitalLocation": {
+           "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
         },
         "icuBeds": {
           "type": "number",
