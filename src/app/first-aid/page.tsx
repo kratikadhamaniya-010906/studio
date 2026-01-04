@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Bot, Flame } from 'lucide-react';
+import { Bot, Flame, HelpCircle } from 'lucide-react';
 import { BottomNav } from '@/components/bottom-nav';
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,7 @@ const emergencyTypes = [
     { id: 'Burn', label: '🔥 Burn', tip: "Immediately run cool (not cold) water over the burn for at least 10-20 minutes. Do not apply ice, creams, or ointments." },
     { id: 'Stroke', label: '🧠 Stroke', tip: "Gently help the person to lie down on their side, with their head slightly raised to prevent choking if they vomit." },
     { id: 'Pregnancy', label: '🤰 Pregnancy', tip: "Help her lie down on her left side and try to stay as calm and still as possible. Offer comfort and reassurance." },
-    { id: 'Trauma', label: '💀 Trauma', tip: "Do not move the person unless they are in immediate danger. Keep them still to prevent further injury, especially to the neck or spine." },
+    { id: 'Others', label: '❔ Others', tip: "If you're unsure about the emergency, focus on ensuring the person is in a safe position and can breathe. Keep them calm and provide reassurance until help arrives. Do not give them anything to eat or drink." },
 ];
 
 export default function FirstAidPage() {

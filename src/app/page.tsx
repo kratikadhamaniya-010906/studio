@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed, User, Cake, VenetianMask, Phone } from 'lucide-react';
+import { Heart, Droplet, Flame, Brain, Baby, LocateFixed, User, Cake, VenetianMask, Phone, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/bottom-nav';
@@ -23,7 +23,7 @@ const emergencyTypes = [
   { id: 'Burn', label: '🔥 Burn', icon: Flame },
   { id: 'Stroke', label: '🧠 Stroke', icon: Brain },
   { id: 'Pregnancy', label: '🤰 Pregnancy', icon: Baby},
-  { id: 'Trauma', label: '💀 Trauma', icon: Skull },
+  { id: 'Others', label: '❔ Others', icon: HelpCircle },
 ];
 
 const Header = () => (
