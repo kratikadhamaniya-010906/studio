@@ -13,10 +13,10 @@
       "imageHint": "location map"
     },
     {
-      "id": "city-map-gwalior",
-      "description": "A placeholder map image representing Gwalior city.",
-      "imageUrl": "https://images.unsplash.com/photo-1596181576841-9bf4d437dd9e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaXR5JTIwbWFwJTIwR3dhbGlvcnxlbnwwfHx8fDE3Njc1MjMzODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "city map Gwalior"
+      "id": "navigation-map-route",
+      "description": "A map showing a navigation route.",
+      "imageUrl": "https://images.unsplash.com/photo-1604357206792-5188aa16174b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuYXZpZ2F0aW9uJTIwbWFwJTIwcm91dGV8ZW58MHx8fHwxNzIxODU5ODg5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "navigation map route"
     }
   ]
 }
