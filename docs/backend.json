@@ -49,6 +49,22 @@
         "bedReserved": {
           "type": "boolean",
           "description": "Indicates if an ICU bed has been reserved."
+        },
+        "userName": {
+            "type": "string",
+            "description": "Name of the person requesting help."
+        },
+        "userAge": {
+            "type": "string",
+            "description": "Age of the person."
+        },
+        "userGender": {
+            "type": "string",
+            "description": "Gender of the person."
+        },
+        "userMobile": {
+            "type": "string",
+            "description": "Mobile number of the person."
         }
       },
       "required": [

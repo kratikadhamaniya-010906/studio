@@ -2,19 +2,38 @@
 
 import { useState, useEffect } from 'react';
 import { BottomNav } from "@/components/bottom-nav";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User } from "lucide-react";
+import { User, Cake, VenetianMask, Phone } from "lucide-react";
 
 export default function ProfilePage() {
     const [userName, setUserName] = useState('User Name');
+    const [age, setAge] = useState('');
+    const [gender, setGender] = useState('');
+    const [mobileNo, setMobileNo] = useState('');
+
 
     useEffect(() => {
         const storedName = localStorage.getItem('userName');
-        if (storedName) {
-            setUserName(storedName);
-        }
+        if (storedName) setUserName(storedName);
+        
+        const storedAge = localStorage.getItem('userAge');
+        if (storedAge) setAge(storedAge);
+        
+        const storedGender = localStorage.getItem('userGender');
+        if (storedGender) setGender(storedGender);
+
+        const storedMobile = localStorage.getItem('userMobileNo');
+        if (storedMobile) setMobileNo(storedMobile);
     }, []);
+
+    const DetailItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string | undefined }) => (
+        <div className="flex items-center text-sm text-muted-foreground">
+            <Icon className="w-4 h-4 mr-3" />
+            <span className="font-semibold mr-2">{label}:</span>
+            <span>{value || 'Not set'}</span>
+        </div>
+    )
 
     return (
     <div className="pb-24">
@@ -32,10 +51,15 @@ export default function ProfilePage() {
                         </AvatarFallback>
                     </Avatar>
                     <CardTitle className="text-2xl">{userName}</CardTitle>
+                    <CardDescription>This is your personal profile page.</CardDescription>
                 </CardHeader>
-                <CardContent className="text-center text-muted-foreground">
-                    <p>This is your personal profile page.</p>
-                    <p className="mt-2 text-sm">In a real application, you could manage your emergency contacts and medical history here.</p>
+                <CardContent className="space-y-4 pt-2">
+                    <DetailItem icon={Cake} label="Age" value={age} />
+                    <DetailItem icon={VenetianMask} label="Gender" value={gender} />
+                    <DetailItem icon={Phone} label="Mobile No." value={mobileNo} />
+                     <p className="mt-6 text-center text-xs text-muted-foreground">
+                        In a real application, you could manage your emergency contacts and medical history here.
+                    </p>
                 </CardContent>
             </Card>
         </main>

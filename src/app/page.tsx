@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed, User } from 'lucide-react';
+import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed, User, Cake, VenetianMask, Phone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/bottom-nav';
@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { findEmergencyServices } from '@/ai/flows/find-emergency-services';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 const emergencyTypes = [
@@ -53,25 +54,52 @@ export default function WelcomePage() {
   const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const [userName, setUserName] = useState('');
+  const [age, setAge] = useState('');
+  const [gender, setGender] = useState('');
+  const [mobileNo, setMobileNo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load user name from local storage on initial render
+    // Load user info from local storage on initial render
     const storedName = localStorage.getItem('userName');
-    if (storedName) {
-      setUserName(storedName);
-    }
+    if (storedName) setUserName(storedName);
+    
+    const storedAge = localStorage.getItem('userAge');
+    if (storedAge) setAge(storedAge);
+    
+    const storedGender = localStorage.getItem('userGender');
+    if (storedGender) setGender(storedGender);
+
+    const storedMobile = localStorage.getItem('userMobileNo');
+    if (storedMobile) setMobileNo(storedMobile);
   }, []);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const name = e.target.value;
     setUserName(name);
-    // Save user name to local storage
     localStorage.setItem('userName', name);
   };
+  
+  const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newAge = e.target.value;
+    setAge(newAge);
+    localStorage.setItem('userAge', newAge);
+  }
+
+  const handleGenderChange = (value: string) => {
+    setGender(value);
+    localStorage.setItem('userGender', value);
+  }
+
+  const handleMobileNoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newMobile = e.target.value;
+    setMobileNo(newMobile);
+    localStorage.setItem('userMobileNo', newMobile);
+  }
+
 
   const debouncedLocation = useDebounce(location, 500); // 500ms debounce delay
 
@@ -110,6 +138,10 @@ export default function WelcomePage() {
         hospitalETA: services.recommended_hospital.eta,
         icuBeds: services.recommended_hospital.beds_available,
         bedReserved: false, // Initially not reserved
+        userName: userName || 'N/A',
+        userAge: age || 'N/A',
+        userGender: gender || 'N/A',
+        userMobile: mobileNo || 'N/A',
       };
 
       // 3. Save the incident data to Firestore
@@ -192,9 +224,9 @@ export default function WelcomePage() {
   return (
     <div className="pb-24">
       <Header />
-      <main className="flex-1 flex flex-col items-center w-full max-w-md mx-auto px-4 pb-24 pt-4 space-y-8">
+      <main className="flex-1 flex flex-col items-center w-full max-w-lg mx-auto px-4 pb-24 pt-4 space-y-8">
         {/* User Info */}
-        <div className="w-full bg-card rounded-xl shadow p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="w-full bg-card rounded-xl shadow p-4 grid grid-cols-2 md:grid-cols-2 gap-4">
             <div>
                 <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><User className="w-4 h-4" /> Your Name</h3>
                 <Input 
@@ -206,6 +238,39 @@ export default function WelcomePage() {
                 />
             </div>
              <div>
+                <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><Cake className="w-4 h-4" /> Your Age</h3>
+                <Input 
+                    type="number"
+                    placeholder="e.g. 25"
+                    value={age}
+                    onChange={handleAgeChange}
+                    className="w-full rounded-lg border-input shadow-sm"
+                />
+            </div>
+            <div>
+                <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><VenetianMask className="w-4 h-4" /> Your Gender</h3>
+                <Select value={gender} onValueChange={handleGenderChange}>
+                    <SelectTrigger className="w-full rounded-lg border-input shadow-sm">
+                        <SelectValue placeholder="Select gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <div>
+                <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><Phone className="w-4 h-4" /> Mobile No.</h3>
+                <Input 
+                    type="tel"
+                    placeholder="e.g. 9876543210"
+                    value={mobileNo}
+                    onChange={handleMobileNoChange}
+                    className="w-full rounded-lg border-input shadow-sm"
+                />
+            </div>
+             <div className="col-span-2">
                 <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><LocateFixed className="w-4 h-4" /> Your Location</h3>
                 <Input 
                     type="text"
