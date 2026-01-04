@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed } from 'lucide-react';
+import { Heart, Droplet, Flame, Brain, Baby, Skull, LocateFixed, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/bottom-nav';
@@ -52,10 +52,26 @@ function useDebounce(value: string, delay: number) {
 export default function WelcomePage() {
   const [selectedEmergency, setSelectedEmergency] = useState<string | null>(null);
   const [location, setLocation] = useState('');
+  const [userName, setUserName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Load user name from local storage on initial render
+    const storedName = localStorage.getItem('userName');
+    if (storedName) {
+      setUserName(storedName);
+    }
+  }, []);
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.value;
+    setUserName(name);
+    // Save user name to local storage
+    localStorage.setItem('userName', name);
+  };
 
   const debouncedLocation = useDebounce(location, 500); // 500ms debounce delay
 
@@ -177,20 +193,31 @@ export default function WelcomePage() {
     <div className="pb-24">
       <Header />
       <main className="flex-1 flex flex-col items-center w-full max-w-md mx-auto px-4 pb-24 pt-4 space-y-8">
-        {/* Location */}
-        <div className="w-full bg-card rounded-xl shadow p-4 space-y-2">
-            <h3 className="text-sm font-bold text-card-foreground">Your Location</h3>
-            <Input 
-                type="text"
-                placeholder="E.g., Connaught Place, New Delhi"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-lg border-input shadow-sm"
-            />
-            <Button variant="link" size="sm" className="text-primary font-semibold flex items-center gap-1 px-0" onClick={handleUseCurrentLocation}>
-                <LocateFixed className="w-4 h-4" />
-                Use Current Location
-            </Button>
+        {/* User Info */}
+        <div className="w-full bg-card rounded-xl shadow p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><User className="w-4 h-4" /> Your Name</h3>
+                <Input 
+                    type="text"
+                    placeholder="Enter your name"
+                    value={userName}
+                    onChange={handleNameChange}
+                    className="w-full rounded-lg border-input shadow-sm"
+                />
+            </div>
+             <div>
+                <h3 className="text-sm font-bold text-card-foreground mb-2 flex items-center gap-1"><LocateFixed className="w-4 h-4" /> Your Location</h3>
+                <Input 
+                    type="text"
+                    placeholder="E.g., Connaught Place, New Delhi"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="w-full rounded-lg border-input shadow-sm"
+                />
+                <Button variant="link" size="sm" className="text-primary font-semibold flex items-center gap-1 px-0 -mt-1" onClick={handleUseCurrentLocation}>
+                    Use Current Location
+                </Button>
+            </div>
         </div>
     
         {/* SOS */}
