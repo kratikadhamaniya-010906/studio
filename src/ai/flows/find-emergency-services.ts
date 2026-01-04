@@ -16,7 +16,7 @@ const FindEmergencyServicesInputSchema = z.object({
   userLocation: z
     .string()
     .describe(
-      "The user's current location as text (e.g., 'Connaught Place, New Delhi')."
+      "The user's current location as text (e.g., 'Connaught Place, New Delhi') or GPS coordinates (e.g., '28.6315, 77.2167')."
     ),
   emergencyType: z
     .string()
@@ -69,48 +69,68 @@ export async function findEmergencyServices(
   return findEmergencyServicesFlow(input);
 }
 
-// This flow is now simplified to bypass the unreliable AI call and return mock data directly.
-// This ensures the results page will always load.
+
+// Geocode a location string to lat/lng.
+// This is a simplified mock. A real app would use a Geocoding API.
+const geocodeLocation = (location: string): { lat: number; lng: number } => {
+    // Check if the location is already in lat,lng format
+    const coords = location.split(',').map(s => parseFloat(s.trim()));
+    if (coords.length === 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
+        return { lat: coords[0], lng: coords[1] };
+    }
+    // Simple mock for text-based locations
+    if (location.toLowerCase().includes('connaught place')) {
+        return { lat: 28.6315, lng: 77.2167 };
+    }
+    // Default fallback
+    return { lat: 28.6139, lng: 77.2090 };
+};
+
 const findEmergencyServicesFlow = ai.defineFlow(
   {
     name: 'findEmergencyServicesFlow',
     inputSchema: FindEmergencyServicesInputSchema,
     outputSchema: FindEmergencyServicesOutputSchema,
+    tools: [hospitalLookupTool],
   },
   async (input) => {
-    console.log("Executing simplified findEmergencyServicesFlow without AI call.");
-
-    // 1. Get the mock hospital data from the tool.
-    const hospitals = await hospitalLookupTool.run({ userLat: 28.6139, userLng: 77.2090 });
-
-    // 2. Select the first hospital as the recommended one.
-    const recommendedHospital = hospitals[0];
-
-    // 3. Create mock ambulance data.
-    const mockAmbulance = {
-      id: 'AMB-101',
-      eta_to_user: 8,
-      location: { lat: 28.6150, lng: 77.2100 },
-    };
-
-    // 4. Construct the output.
-    const output: FindEmergencyServicesOutput = {
-        userResolvedLocation: { lat: 28.6139, lng: 77.2090 }, // Mock user location (Connaught Place)
-        recommended_hospital: {
-            name: recommendedHospital.name,
-            id: recommendedHospital.id,
-            beds_available: recommendedHospital.beds_available,
-            eta: recommendedHospital.eta,
-            address: recommendedHospital.address,
-            location: {
-                lat: recommendedHospital.location.latitude,
-                lng: recommendedHospital.location.longitude,
-            },
-        },
-        ambulance: mockAmbulance,
-        ai_reasoning: 'Selected the closest available hospital based on mock data.'
-    };
+    console.log("Executing AI-powered findEmergencyServicesFlow.");
     
+    // 1. Resolve user location to coordinates.
+    const userCoords = geocodeLocation(input.userLocation);
+    
+    // 2. Use the AI to get the best hospital and ambulance suggestion.
+    const llmResponse = await ai.generate({
+      prompt: `
+        You are an AI assistant for a hospital dispatcher. Your task is to recommend the best hospital and an available ambulance for an emergency.
+
+        Emergency Details:
+        - Type: ${input.emergencyType}
+        - Victim Location: ${userCoords.lat}, ${userCoords.lng}
+
+        Use the 'lookupHospitals' tool to find all nearby hospitals based on the victim's location.
+        
+        Based on the returned hospital data, your response must:
+        1. Select the MOST suitable hospital based on proximity, specialty, and ICU bed availability.
+        2. Suggest a random ambulance ID (e.g., "AMB-101", "AMB-205", etc) with a random ETA between 5 and 15 minutes.
+        3. Provide a brief justification for your choice in the 'ai_reasoning' field.
+        4. Populate all fields in the output object. The recommended_hospital.location should be the hospital's coordinates.
+      `,
+      model: ai.model('gemini-2.5-flash'),
+      tools: [hospitalLookupTool],
+       output: {
+        schema: FindEmergencyServicesOutputSchema
+      }
+    });
+
+    const output = llmResponse.output;
+    if (!output) {
+      throw new Error("The AI model failed to return a valid response.");
+    }
+
+    // Ensure the userResolvedLocation is set correctly.
+    output.userResolvedLocation = userCoords;
+
     return output;
   }
 );
