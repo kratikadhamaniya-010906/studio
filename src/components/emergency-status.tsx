@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import {
   Card,
   CardContent,
@@ -238,12 +239,17 @@ export function EmergencyStatus() {
 
         <div className="order-1 lg:order-2 p-4 md:p-6 min-h-[400px] lg:min-h-0">
           <Card className="h-full w-full">
-            <CardContent className="p-2 h-full">
-              <MapView 
-                userLocation={userLocation}
-                ambulance={ambulance}
-                hospitals={hospital ? [hospital] : undefined}
+            <CardContent className="p-2 h-full relative">
+              <Image 
+                src="https://picsum.photos/seed/123/800/600"
+                alt="Map Placeholder"
+                fill
+                className="object-cover rounded-lg"
+                data-ai-hint="city map"
               />
+               <div className="absolute inset-0 bg-black/30 rounded-lg flex items-center justify-center">
+                  <p className="text-white text-2xl font-bold bg-black/50 px-4 py-2 rounded-md">Simple XYZ Map</p>
+              </div>
             </CardContent>
           </Card>
         </div>
