@@ -5,6 +5,9 @@ import { GoogleMap, useJsApiLoader, MarkerF } from '@react-google-maps/api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Ambulance, Hospital } from '@/lib/types';
 import { useEffect, useState } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
+
 
 interface MapViewProps {
   userLocation: GeolocationCoordinates | null;
@@ -49,15 +52,15 @@ export function MapView({ userLocation, ambulance, hospitals }: MapViewProps) {
 
   if (loadError) {
     return (
-        <div className="w-full h-full rounded-lg overflow-hidden relative flex flex-col items-center justify-center bg-muted text-center p-4">
-            <p className="font-semibold text-destructive text-lg">Map Error: API Key is invalid.</p>
-            <p className="text-muted-foreground mt-2">
-              Please add your Google Maps API key to the <code className="font-mono bg-card px-1 py-0.5 rounded">.env</code> file.
-            </p>
-             <p className="text-muted-foreground text-sm mt-1">
-              Example: <code className="font-mono bg-card px-1 py-0.5 rounded">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="YOUR_KEY"</code>
-            </p>
-        </div>
+      <div className="flex h-full w-full items-center justify-center rounded-lg bg-muted p-4">
+        <Alert variant="destructive" className="w-full">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Google Maps Error</AlertTitle>
+            <AlertDescription>
+                The map could not be loaded. This is usually because the Google Maps API key is missing or invalid. Please add your key to the <code className="font-mono bg-destructive/20 px-1 py-0.5 rounded">.env</code> file as <code className="font-mono bg-destructive/20 px-1 py-0.5 rounded">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code>.
+            </AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
