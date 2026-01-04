@@ -28,6 +28,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { MapView } from './map-view';
 import type { GeoLocation, Hospital as HospitalType, Ambulance as AmbulanceType } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
 type Incident = {
@@ -180,6 +181,8 @@ export function EmergencyStatus() {
     icuBeds: incident.icuBeds,
   } : undefined;
 
+  const mapPlaceholder = PlaceHolderImages.find(p => p.id === 'city-map-gwalior') || { imageUrl: "https://picsum.photos/seed/gwalior-map/800/600", imageHint: "city map" };
+
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -241,11 +244,11 @@ export function EmergencyStatus() {
           <Card className="h-full w-full">
             <CardContent className="p-2 h-full relative">
               <Image 
-                src="https://picsum.photos/seed/123/800/600"
+                src={mapPlaceholder.imageUrl}
                 alt="Map Placeholder"
                 fill
                 className="object-cover rounded-lg"
-                data-ai-hint="city map"
+                data-ai-hint={mapPlaceholder.imageHint}
               />
                <div className="absolute inset-0 bg-black/30 rounded-lg flex items-center justify-center">
                   <p className="text-white text-2xl font-bold bg-black/50 px-4 py-2 rounded-md">Simple XYZ Map</p>
