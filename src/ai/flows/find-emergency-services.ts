@@ -91,45 +91,37 @@ const findEmergencyServicesFlow = ai.defineFlow(
     name: 'findEmergencyServicesFlow',
     inputSchema: FindEmergencyServicesInputSchema,
     outputSchema: FindEmergencyServicesOutputSchema,
-    tools: [hospitalLookupTool],
   },
   async (input) => {
-    console.log("Executing AI-powered findEmergencyServicesFlow.");
+    console.log("Executing findEmergencyServicesFlow with mock data.");
     
     // 1. Resolve user location to coordinates.
     const userCoords = geocodeLocation(input.userLocation);
     
-    // 2. Use the AI to get the best hospital and ambulance suggestion.
-    const llmResponse = await ai.generate({
-      prompt: `
-        You are an AI assistant for a hospital dispatcher. Your task is to recommend the best hospital and an available ambulance for an emergency.
-
-        Emergency Details:
-        - Type: ${input.emergencyType}
-        - Victim Location: ${userCoords.lat}, ${userCoords.lng}
-
-        Use the 'lookupHospitals' tool to find all nearby hospitals based on the victim's location.
-        
-        Based on the returned hospital data, your response must:
-        1. Select the MOST suitable hospital based on proximity, specialty, and ICU bed availability.
-        2. Suggest a random ambulance ID (e.g., "AMB-101", "AMB-205", etc) with a random ETA between 5 and 15 minutes.
-        3. Provide a brief justification for your choice in the 'ai_reasoning' field.
-        4. Populate all fields in the output object. The recommended_hospital.location should be the hospital's coordinates.
-      `,
-      model: ai.model('gemini-2.5-flash'),
-      tools: [hospitalLookupTool],
-       output: {
-        schema: FindEmergencyServicesOutputSchema
-      }
-    });
-
-    const output = llmResponse.output;
-    if (!output) {
-      throw new Error("The AI model failed to return a valid response.");
-    }
-
-    // Ensure the userResolvedLocation is set correctly.
-    output.userResolvedLocation = userCoords;
+    // 2. Return hardcoded "XYZ" suggestions instead of calling AI.
+    const output: FindEmergencyServicesOutput = {
+        userResolvedLocation: userCoords,
+        recommended_hospital: {
+            name: "General Hospital XYZ",
+            id: "hospital-xyz",
+            beds_available: 15,
+            eta: 12,
+            address: "123 Main Street, Cityville",
+            location: {
+                lat: userCoords.lat + 0.05, // Offset for map display
+                lng: userCoords.lng + 0.05,
+            },
+        },
+        ambulance: {
+            id: "AMB-XYZ",
+            eta_to_user: 8,
+            location: {
+                lat: userCoords.lat - 0.02, // Offset for map display
+                lng: userCoords.lng - 0.02,
+            },
+        },
+        ai_reasoning: "This is a default recommendation. The nearest available resources have been assigned."
+    };
 
     return output;
   }
